@@ -28,7 +28,7 @@
  * ==========================================================================
  */
 
-var VERSI = 13;   // 13: penanda notulen diubah setelah Final; 12: notulensi rapat (tab Notulen & Notulen Isi)
+var VERSI = 14;   // 14: Rekap L3 per peserta (Unit, Judul Pembelajaran, Angkatan, Nama Peserta, Skor Evaluasi, Tanggal Evaluasi); 13: penanda notulen diubah setelah Final; 12: notulensi rapat (tab Notulen & Notulen Isi)
 var BULAN_ = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
 
 var TAB = {
@@ -674,7 +674,7 @@ function hash_(salt, s) {
 
 /* Kolom per jenis isian (nama kolom = judul kolom di baris 1 tab) */
 var FORM_TAMBAH = {
-  l3: { tab: TAB.L3, kolom: [['Tanggal Evaluasi', 'tgl', 1], ['Judul Pelatihan', 'teks', 1], ['Unit', 'teks', 0], ['Skor (0-100)', 'angka', 1, 0, 100], ['Keterangan', 'ket']] },
+  l3: { tab: TAB.L3, kolom: [['Unit', 'teks', 0], ['Judul Pembelajaran', 'teks', 1], ['Angkatan', 'teks', 0], ['Nama Peserta', 'teks', 1], ['Skor Evaluasi', 'angka', 1, 0, 100], ['Tanggal Evaluasi', 'tgl', 1]] },  // 1 baris per peserta
   l4: { tab: TAB.L4, kolom: [['Tanggal Evaluasi', 'tgl', 1], ['Judul Pelatihan', 'teks', 1], ['Unit', 'teks', 0], ['Skor (0-100)', 'angka', 1, 0, 100], ['Keterangan', 'ket']] },
   roti: { tab: TAB.ROTI, kolom: [['Tanggal', 'tgl', 1], ['Judul / Program', 'teks', 1], ['Unit', 'teks', 0], ['Nilai ROTI (%)', 'angka', 1], ['Keterangan', 'ket']] },
   hop: { tab: TAB.PENYESUAIAN, kolom: [['Tahun', 'int', 1, 2000, 2100], ['Bulan', 'bulan', 1], ['Penyesuaian Orang-Hari (+/-)', 'angka', 0], ['HOP Final (timpa)', 'angka', 0, 0], ['Alasan', 'teks', 1], ['Diisi Oleh', 'user']], salahSatu: ['Penyesuaian Orang-Hari (+/-)', 'HOP Final (timpa)'] }
@@ -1282,7 +1282,7 @@ function periksaData() {
     cekBulanan_(bl[0] === y ? y : bl[0], m).kurang.forEach(function (k) { if (msg.indexOf('• ' + k) < 0) msg.push('• ' + k); });
   }
   // 2. rekap L3/L4/ROTI: tanggal dan nilai
-  [[TAB.L3, 'Tanggal Evaluasi', 'Skor (0-100)', 100], [TAB.L4, 'Tanggal Evaluasi', 'Skor (0-100)', 100], [TAB.ROTI, 'Tanggal', 'Nilai ROTI (%)', null]].forEach(function (c) {
+  [[TAB.L3, 'Tanggal Evaluasi', 'Skor Evaluasi', 100], [TAB.L4, 'Tanggal Evaluasi', 'Skor (0-100)', 100], [TAB.ROTI, 'Tanggal', 'Nilai ROTI (%)', null]].forEach(function (c) {
     try {
       var T = bacaMentah_(ss, c[0]), iT = kol_(T.head, c[1]), iN = kol_(T.head, c[2]);
       T.rows.forEach(function (r, i) {

@@ -221,7 +221,7 @@
     h += card({ title: 'Peningkatan KSA', hint: 'EL2 formatif · Hadir & Lulus', val: kv === null ? '–' : D.fmt(kv, 1), click: kv === null ? null : 'ksa', cls: kv === null ? 'idle' : kt ? kc : 'idle',
       ring: ring(kf, kc, pctTxt(kf), 'KSA ' + pctTxt(kf) + (kt ? ' dari target' : ' dari skala 100')),
       foot: kv === null ? 'Belum ada data s.d. ' + bl : D.fmt(K.peserta, 0) + ' peserta Hadir & Lulus' });
-    h += rekapCard({ title: 'Dampak pada Perilaku', hint: 'Evaluasi Level 3', data: 'l3', kolTgl: 'Tanggal Evaluasi', kolNilai: 'Skor (0-100)', target: konTarget(/Perubahan Perilaku/i), fmtV: function (v) { return D.fmt(v, 2); } });
+    h += rekapCard({ title: 'Dampak pada Perilaku', hint: 'Evaluasi Level 3', data: 'l3', kolTgl: 'Tanggal Evaluasi', kolNilai: 'Skor Evaluasi', target: konTarget(/Perubahan Perilaku/i), fmtV: function (v) { return D.fmt(v, 2); } });
     h += rekapCard({ title: 'ROTI', hint: 'Return on Training Investment', data: 'roti', kolTgl: 'Tanggal', kolNilai: 'Nilai ROTI (%)', fmtV: function (v) { return D.fmt(v, 1) + '<small>%</small>'; } });
 
     var C = ev('cc'), sk = p.skalaCC || 4, ct = p.targetCC, cn = C ? C.nilai : null, cst = cn === null ? { c: 'idle' } : ct ? status(cn / ct) : { c: 'idle' };
@@ -1448,8 +1448,8 @@
     var tbl = S.data[cfg[1]] || [], head = (tbl[0] || []).map(String), rows = D.rekapSampai(tbl, cfg[2], S.tahun, S.bulan);
     openModal('<div class="modal-h"><div><div class="desc">' + S.tahun + ' s.d. ' + namaBulan(S.bulan) + '</div><h3>' + esc(cfg[0]) + ' (' + rows.length + ')</h3></div><button class="btn" data-close>Tutup</button></div>' +
       (rows.length ? '<div class="tbl-wrap" style="max-height:420px;overflow:auto"><table class="tbl"><thead><tr>' + head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-        rows.map(function (r) { return '<tr>' + head.map(function (h) { var v = r[h]; if (h === head[0] && r._t) v = r._t.getDate() + ' ' + D.BLN3[r._t.getMonth()] + ' ' + r._t.getFullYear(); else if (typeof v === 'number' && v < 1 && /% Terbit/.test(h)) v = D.pct(v); return '<td>' + esc(typeof v === 'number' ? D.fmt(v) : v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'
-        : '<div class="empty">Belum ada data. Isi di ' + sheetLink('Google Sheets', cfg[0]) + ', satu baris per pelatihan.</div>'));
+        rows.map(function (r) { return '<tr>' + head.map(function (h) { var v = r[h]; if (h === cfg[2] && r._t) v = r._t.getDate() + ' ' + D.BLN3[r._t.getMonth()] + ' ' + r._t.getFullYear(); else if (typeof v === 'number' && v < 1 && /% Terbit/.test(h)) v = D.pct(v); return '<td>' + esc(typeof v === 'number' ? D.fmt(v) : v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'
+        : '<div class="empty">Belum ada data. Isi di ' + sheetLink('Google Sheets', cfg[0]) + ', satu baris per ' + (key === 'l3' ? 'peserta' : 'pelatihan') + '.</div>'));
   }
 
   /* ---------- modal ---------- */

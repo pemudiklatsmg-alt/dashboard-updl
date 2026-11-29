@@ -36,6 +36,7 @@ wajib membacanya dulu, dan memperbaruinya setiap ada keputusan atau permintaan b
 11. **Setiap ada fitur / tab / kolom baru: perbarui tab "Petunjuk"** di spreadsheet utama (bagian ⑥ Contoh isian & sumber data per tab: kolom Tab · Contoh · Sumber data · kapan diisi; juga bagian lain yang terdampak, mis. ② dan ⑦).
 
 ## Keputusan penting (terbaru di atas)
+- 29 Nov 2026: Tab Rekap L3 Perilaku = 1 baris per peserta, kolom: Unit · Judul Pembelajaran · Angkatan · Nama Peserta · Skor Evaluasi · Tanggal Evaluasi (tanggal dipertahankan agar kartu tetap per bulan; pilihan pemilik). Skor L3 = rata-rata semua peserta s.d. bulan terpilih. L4 & ROTI tidak berubah. Apps Script VERSI 14.
 - 29 Nov 2026: Tab "Survei Rekap" (rumus, otomatis): 1 baris per ID Respon, kolom per pertanyaan dari Survei Pertanyaan. Jangan diketik manual. Tabel rekap mulai kolom L; kolom A–J berisi ringkasan + 3 grafik (rata-rata per aspek, responden per bidang, waktu dihemat).
 - 29 Nov 2026: Atas permintaan pemilik, 9 respons simulasi ditambahkan ke Survei Jawaban (baris 23–211, ID Respon berawalan `SIM-`). Pemilik akan menghapusnya sendiri; jangan dianggap respons asli.
 - 27 Nov 2026: Kolom "Action Step" (BF) di tab Konman 2026 dibaca per indikator (`it.aksi`) dan otomatis mengisi kolom Action Step di PPT Trajectory serta paragraf Action step di Laporan bulanan. Suntingan manual di laporan tetap didahulukan untuk PPT.

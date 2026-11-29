@@ -203,7 +203,7 @@
     var L1 = Kp && Kp.nilai !== null ? { nilai: Kp.nilai, n: Kp.pelatihan } : null, INS = In && In.nilai !== null ? { nilai: In.nilai, n: In.instruktur.length } : null;
     var KSA = Ks && Ks.nilai !== null ? { nilai: Ks.nilai, n: Ks.pel.length } : null, CC = Cc && Cc.nilai !== null ? { nilai: Cc.nilai, n: Cc.pel.length } : null;
     var skCC = set.skalaCC || 4;
-    var L3 = D.rataTertimbang(rekap('l3', 'Tanggal Evaluasi'), 'Skor (0-100)'), L4 = D.rataTertimbang(rekap('l4', 'Tanggal Evaluasi'), 'Skor (0-100)');
+    var L3 = D.rataTertimbang(rekap('l3', 'Tanggal Evaluasi'), 'Skor Evaluasi'), L4 = D.rataTertimbang(rekap('l4', 'Tanggal Evaluasi'), 'Skor (0-100)');
     var RO = D.rataTertimbang(rekap('roti', 'Tanggal'), 'Nilai ROTI (%)');
     var sertP = Se && Se.total ? Se.pct * 100 : null;
     var M = S.data.maturity || [], mv = M.map(function (x) { var v = D.num(x[3]); return v !== null ? v : D.num(x[2]); });
@@ -445,13 +445,13 @@
         total(['', 'Rata-rata (per pengisian)', Cc.n, Cc.conf, Cc.comm, ''], { 3: '#,##0', 4: '0.00', 5: '0.00' });
       }
 
-      [['Level 3 · Dampak Perilaku', 'l3', 'Tanggal Evaluasi', 'Judul Pelatihan', 'Skor (0-100)', 'Skor (0–100)', '0.00'],
+      [['Level 3 · Dampak Perilaku', 'l3', 'Tanggal Evaluasi', 'Judul Pembelajaran', 'Skor Evaluasi', 'Skor (0–100)', '0.00'],
        ['Level 4 · Dampak Kinerja', 'l4', 'Tanggal Evaluasi', 'Judul Pelatihan', 'Skor (0-100)', 'Skor (0–100)', '0.00'],
        ['ROTI', 'roti', 'Tanggal', 'Judul / Program', 'Nilai ROTI (%)', 'ROTI (%)', '0.0']].forEach(function (d) {
-        seksi(ws, d[0]); judulKolom(ws, ['Tanggal', d[3] === 'Judul / Program' ? 'Program' : 'Judul Pelatihan', 'Unit', d[5], '', 'Keterangan']);
+        seksi(ws, d[0]); judulKolom(ws, ['Tanggal', d[3] === 'Judul / Program' ? 'Program' : 'Judul Pelatihan', 'Unit', d[5], '', d[1] === 'l3' ? 'Angkatan · Peserta' : 'Keterangan']);
         var rows = rekap(d[1], d[2]), s0 = ws._r;
         if (!rows.length) return kosong();
-        rows.forEach(function (x, j) { baris(ws, [tglTeks(x._t || x[d[2]]), x[d[3]] || '', x['Unit'] || '', D.num(x[d[4]]), '', String(x['Keterangan'] || '').replace(/\s*\(input web:[^)]*\)/g, '').trim()], { 4: d[6] }, { bungkus: [2, 6], zebra: j % 2 === 1 }); });
+        rows.forEach(function (x, j) { baris(ws, [tglTeks(x._t || x[d[2]]), x[d[3]] || '', x['Unit'] || '', D.num(x[d[4]]), '', (d[1] === 'l3' ? [x['Angkatan'] ? 'Angkatan ' + x['Angkatan'] : '', x['Nama Peserta'] || ''].filter(Boolean).join(' · ') : String(x['Keterangan'] || '').replace(/\s*\(input web:[^)]*\)/g, '').trim())], { 4: d[6] }, { bungkus: [2, 6], zebra: j % 2 === 1 }); });
         total(['', 'Rata-rata', '', rumus('IFERROR(AVERAGE(D' + s0 + ':D' + (ws._r - 1) + '),"")'), '', ''], { 4: d[6] });
       });
 
