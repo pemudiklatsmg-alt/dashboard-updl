@@ -33,6 +33,7 @@ wajib membacanya dulu, dan memperbaruinya setiap ada keputusan atau permintaan b
 8. Bekerja efisien; kuota pemakaian pemilik terbatas.
 10. Jangan meninggalkan jejak AI di data, log, atau tampilan dashboard (mis. jangan menulis "Claude" di Log Perubahan).
 9. Bila pemilik bilang "deploy sendiri, laptop saya standby": deploy Apps Script lewat browser lalu push.
+11. **Setiap ada fitur / tab / kolom baru: perbarui tab "Petunjuk"** di spreadsheet utama (bagian ⑥ Contoh isian & sumber data per tab: kolom Tab · Contoh · Sumber data · kapan diisi; juga bagian lain yang terdampak, mis. ② dan ⑦).
 
 ## Keputusan penting (terbaru di atas)
 - 29 Nov 2026: Tab "Survei Rekap" (rumus, otomatis): 1 baris per ID Respon, kolom per pertanyaan dari Survei Pertanyaan. Jangan diketik manual. Tabel rekap mulai kolom L; kolom A–J berisi ringkasan + 3 grafik (rata-rata per aspek, responden per bidang, waktu dihemat).
