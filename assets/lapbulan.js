@@ -299,6 +299,7 @@
       while (i < rows.length && w + rows[i].b <= c) { w += rows[i].b; isi.push(rows[i].h); i++; }
       if (!isi.length && hal === 0) { out += '</section><section class="lb-pg">'; hal++; continue; }
       if (!isi.length) { isi.push(rows[i].h); i++; }
+      var sisa = rows.length - i; if (sisa > 0 && sisa < 4 && isi.length > 8) { var k = 4 - sisa; isi.splice(-k); i -= k; }   // halaman lanjutan minimal 4 baris
       var akhir = i >= rows.length, muatTtd = akhir && w + TTD <= c;
       if (akhir && !muatTtd && isi.length > 6) { isi.splice(-4); i -= 4; akhir = false; }   // ttd tidak sendirian di halaman baru: bawa 4 baris terakhir
       out += (hal === 0 ? '' : '</section><section class="lb-pg">') + '<h2>4. Daftar Kelas yang Diajar' + (hal > 0 && out.indexOf('<h2>4.') >= 0 ? ' (lanjutan)' : '') + '</h2>' + tabel(kep, isi, 'lb-kecil');
