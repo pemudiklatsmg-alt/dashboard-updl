@@ -277,8 +277,8 @@
         return '<tr>' + td(esc(x.nama)) + td('<b>' + D.fmt(x.v, 2) + '</b>', { cls: 'c' }) + td(D.fmt(x.r, 2), { cls: 'c' }) + td(sl === null ? '–' : (sl >= 0 ? '+' : '−') + D.fmt(Math.abs(sl), 2), { cls: 'c', fg: sl === null ? undefined : sl >= 0 ? '1F8A4C' : 'C53030' }) + '</tr>';
       }), 'lb-kecil') +
       '<h3>Tren nilai per bulan</h3>' + svgBatang(bl.map(function (b) { return BLN[+b.slice(5, 7) - 1].slice(0, 3) + (duaTahun && bl.length <= 14 ? ' ' + b.slice(2, 4) : ''); }), [{ nama: 'Nilai', warna: T.ac3, v: tv, label: true, des: 2 }], null, { h: 170, maks: 5 }) +
-      '<p class="lb-cap">Rata-rata nilai kelas yang selesai pada bulan tersebut. Bulan tanpa batang berarti tidak ada kelas yang dinilai.</p>' +
-      '</section><section class="lb-pg"><h2>3. Apa Kata Peserta</h2>' + (K.pos.length || K.masukan.length ? '<p class="lb-cap">Dirangkum dari ' + K.total + ' komentar peserta. Komentar yang serupa digabung; isian kosong atau terlalu singkat tidak dihitung. Komentar dapat disunting atau dihapus sebelum diunduh.</p>' : '') +
+      '<p class="lb-cap" data-align="just">Rata-rata nilai kelas yang selesai pada bulan tersebut. Bulan tanpa batang berarti tidak ada kelas yang dinilai.</p>' +
+      '</section><section class="lb-pg"><h2>3. Apa Kata Peserta</h2>' + (K.pos.length || K.masukan.length ? '<p class="lb-cap" data-align="just">Dirangkum dari ' + K.total + ' komentar peserta. Komentar yang serupa digabung; isian kosong atau terlalu singkat tidak dihitung.</p>' : '') +
       (K.pos.length ? '<h3>Hal yang paling diapresiasi peserta</h3><ol>' + K.pos.map(function (x) { return '<li>' + esc(kalimat(x.t)) + (x.n > 1 ? ' <small>(disebut ' + x.n + ' kali)</small>' : '') + '</li>'; }).join('') + '</ol>' : '<p>' + kuning('belum ada komentar peserta yang dapat dirangkum pada periode ini') + '</p>') +
       (K.masukan.length ? '<h3>Masukan untuk pengembangan</h3><ul>' + K.masukan.map(function (x) { return '<li>' + esc(x.saran) + ' <small>(dari ' + x.n + ' komentar, mis. “' + esc(potong(x.asal, 90)) + '”)</small></li>'; }).join('') + '</ul>' : '<p data-align="just">Tidak ada masukan negatif yang menonjol dari peserta pada periode ini.</p>') +
       daftarKelasIns(o, K);
@@ -291,7 +291,7 @@
       return { b: String(p.judul).length > 62 ? 1.7 : 1, h: '<tr>' + td(n + 1, { cls: 'c' }) + td(esc(+p.tg.slice(8, 10) + ' ' + BLN[+p.tg.slice(5, 7) - 1].slice(0, 3) + ' ' + p.tg.slice(0, 4))) + td(esc(p.judul)) + td(esc(p.angkatan || '–'), { cls: 'c' }) + td('<b>' + D.fmt(p.nilai, 2) + '</b>', { cls: 'c' }) + '</tr>' };
     });
     var kep = [th('No', 6), th('Tanggal selesai', 16), th('Judul pembelajaran', 54), th('Angkatan', 10), th('Nilai', 14)];
-    var catatan = '<p class="lb-cap">* Total JP = akumulasi Jam Pembelajaran (1 JP = 45 menit) seluruh kelas yang diajar selama periode laporan, dari kolom Durasi Mengajar. Nilai = rata-rata butir penilaian instruktur (Engagement, Relevance, Satisfaction, Rating) dari Evaluasi Level 1, skala 1–5. Sumber: Data - Instruktur EL1, Dashboard Kinerja UPDL Semarang.</p>';
+    var catatan = '<p class="lb-cap" data-align="just">* Total JP = akumulasi Jam Pembelajaran (1 JP = 45 menit) seluruh kelas yang diajar selama periode laporan, dari kolom Durasi Mengajar. Nilai = rata-rata butir penilaian instruktur (Engagement, Relevance, Satisfaction, Rating) dari Evaluasi Level 1, skala 1–5. Sumber: Data - Instruktur EL1, Dashboard Kinerja UPDL Semarang.</p>';
     // kapasitas baris: halaman komentar menyisakan ruang sesuai panjang komentar; halaman lanjutan ±26 baris; ttd + catatan ±9 baris
     var pakaiKom = 6 + K.pos.length * 1.4 + K.masukan.length * 2.2, kap = [Math.max(0, Math.floor(34 - pakaiKom))], TTD = 9, out = '', i = 0, hal = 0;
     while (i < rows.length) {
