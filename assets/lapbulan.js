@@ -28,7 +28,7 @@
     '.lb-t td{border:1px solid #D8DBE4;padding:5px 8px;vertical-align:middle}.lb-t tr{page-break-inside:avoid}.lb-t .c{text-align:center}.lb-kecil{font-size:8.5pt}.lb-rr{font-size:8pt}.lb-kartu td{font-size:10pt;text-align:center}',
     '.lb-peta{width:auto;margin:0 auto 8px}.lb-peta td{width:21mm;height:8mm;padding:2px 4px;text-align:center;font-size:10.5pt}.lb-peta td:first-child{width:24mm;text-align:right}',
     '.lb-chip{display:inline-block;padding:2px 8px;border-radius:8px;font-weight:700;font-size:7.5pt;white-space:nowrap}',
-    '.lb-chart{display:block;width:100%;height:auto;margin:5px 0}.lb-cap{font-size:8.5pt;color:#5A6380;margin:0 0 8px}',
+    '.lb-chart{display:block;width:100%;height:auto;margin:5px 0}.lb-cap{font-size:8.5pt;color:#5A6380;margin:0 0 8px}.lb-pbar{display:block;height:4px;border-radius:2px;background:#E4E7EE;margin-top:3px;overflow:hidden}.lb-pbar>span{display:block;height:100%;border-radius:2px}',
     '.lb-ind{page-break-inside:avoid;border-top:1px solid #E3E6EE;padding-top:8px;margin-top:8px}',
     '.lb-ttd{width:100%;border-collapse:collapse;margin-top:21px;page-break-inside:avoid}.lb-ttd td{width:50%;vertical-align:top;padding:0 8px;border:0}.lb-ttd p{margin:0 0 3px}.lb-ruang{height:55px}.lb-tengah{width:50%;margin:21px auto 0}',
     '.lb-ttdimg{margin:3px 0!important;line-height:0}.lb-ttdimg img{height:16mm;width:auto;max-width:60mm}',
@@ -223,21 +223,41 @@
     if (t.length > 160) { var c = t.slice(0, 160), j = Math.max(c.lastIndexOf('. '), c.lastIndexOf(', ')); t = (j > 60 ? c.slice(0, j) : c.replace(/\s+\S*$/, '')) + '…'; }
     return t;
   }
+  /* rangkum SEMUA komentar per tema; % = komentar yang menyebut tema ÷ seluruh komentar (1 komentar bisa >1 tema) */
+  var TEMA_POS = [
+    ['Interaktif dan melibatkan peserta', /interaktif|diskusi|tanya ?jawab|terlibat|melibatkan|partisipa|aktif|komunikatif|menghidupkan|suasana|antusias/i],
+    ['Berbagi pengalaman dan contoh/studi kasus', /pengalaman|contoh|studi|study|kasus|case|ilustrasi|sharing|berbagi/i],
+    ['Materi relevan dengan pekerjaan', /relevan|konteks|kontek|pekerjaan|perkerjaan|tugas saya|jabatan|unit kerja|diterapkan|bermanfaat|manfaat/i],
+    ['Penyampaian jelas dan mudah dipahami', /jelas|mudah|dipahami|dimengerti|mengerti|menerangkan|penjelasan|informatif|informartif|paham|runtut|sistematis/i],
+    ['Menguasai materi', /menguasai|penguasaan|kompeten|ahli|pakar|wawasan|ilmu|pengetahuan/i],
+    ['Metode mengajar menarik', /metode|cara mengajar|menarik|tidak membosankan|menyenangkan|seru|kreatif|inovatif/i],
+    ['Manajemen waktu yang baik', /waktu|durasi|isoma|istirahat|on ?time/i],
+    ['Penampilan dan sikap profesional', /profesional|professional|penampilan|berpenampilan|rapi|sopan|ramah|sabar|santun/i]
+  ];
+  var UMUM_POS = /puas|kepuasan|baik|bagus|mantap|sesuai|setuju|oke|ok\b|terbaik|keren|luar biasa|hebat|memuaskan|kesan|terima ?kasih|sukses/i;
   function rangkumKom(kom) {
-    var g = {}, urut = [];
-    kom.forEach(function (t0) { var t = rapikanKom(t0), k = normKom(t); if (k.split(' ').length < 2) return; if (!g[k]) { g[k] = { t: t, n: 0 }; urut.push(k); } g[k].n++; });
-    var semua = urut.map(function (k) { return g[k]; }), pos = semua.filter(function (x) { return !negatif(x.t) && (x.t.split(' ').length >= 4 || x.n >= 3); }), neg = semua.filter(function (x) { return negatif(x.t); });
-    var nilaiPanjang = function (x) { var L = x.t.length; return L < 20 ? 0 : L <= 140 ? 2 : 1; };
-    var urutkan = function (a, b) { return b.n - a.n || nilaiPanjang(b) - nilaiPanjang(a) || a.t.length - b.t.length; };
-    pos.sort(urutkan); neg.sort(urutkan);
-    var masukan = [], dipakai = {};
-    neg.forEach(function (x) {
-      if (masukan.length >= 2) return;
-      var tm = TEMA_MASUKAN.filter(function (m) { return m[0].test(x.t); })[0], kunci = tm ? tm[1] : x.t;
-      if (dipakai[kunci]) { dipakai[kunci].n += x.n; return; }
-      dipakai[kunci] = { saran: tm ? tm[1] : 'Masukan peserta: ' + kalimat(x.t), asal: x.t, n: x.n }; masukan.push(dipakai[kunci]);
+    var semua = [];
+    kom.forEach(function (t0) { var t = rapikanKom(t0); if (normKom(t).split(' ').length >= 2) semua.push(t); });
+    var N = semua.length, pos = {}, neg = {}, lain = { n: 0, ct: [] };
+    var tambah = function (m, k, t) { if (!m[k]) m[k] = { nama: k, n: 0, ct: [] }; m[k].n++; m[k].ct.push(t); };
+    semua.forEach(function (t) {
+      if (negatif(t)) { var tm = TEMA_MASUKAN.filter(function (m) { return m[0].test(t); })[0]; tambah(neg, tm ? tm[1] : 'Masukan lain dari peserta.', t); return; }
+      if (/perintah|pilih angka|pertanyaan ini|^\W*(sudah|ya|iya|ok|oke)\W*$/i.test(t)) { lain.n++; lain.ct.push(t); return; }
+      var kena = TEMA_POS.filter(function (m) { return m[1].test(t); });
+      if (kena.length) kena.forEach(function (m) { tambah(pos, m[0], t); });
+      else if (UMUM_POS.test(t)) tambah(pos, 'Puas secara umum (tanpa menyebut hal spesifik)', t);
+      else { lain.n++; lain.ct.push(t); }
     });
-    return { pos: pos.slice(0, 5), masukan: masukan, total: kom.length };
+    // contoh komentar: paling "khas" (sedikit tema lain), panjang wajar, paling banyak kembarannya
+    var wakil = function (x) {
+      var hit = {}; x.ct.forEach(function (t) { var k = normKom(t); hit[k] = (hit[k] || 0) + 1; });
+      return x.ct.slice().sort(function (a, b) {
+        var sk = function (t) { var L = t.length, j = TEMA_POS.filter(function (m) { return m[1].test(t); }).length; return (L >= 25 && L <= 130 ? 3 : L > 130 ? 1 : 0) - (j > 1 ? 1 : 0) + Math.min(hit[normKom(t)], 3) * 0.5; };
+        return sk(b) - sk(a) || a.length - b.length;
+      })[0];
+    };
+    var jadi = function (m) { return Object.keys(m).map(function (k) { var x = m[k]; return { nama: x.nama, n: x.n, p: N ? x.n / N : 0, contoh: wakil(x) }; }).sort(function (a, b) { return b.n - a.n; }); };
+    return { pos: jadi(pos), masukan: jadi(neg), lain: lain.n, total: N };
   }
   function laporanInstruktur() {
     var d = insData(), R = rentang(), T = TEMA.instruktur;
@@ -278,11 +298,19 @@
       }), 'lb-kecil') +
       '<h3>Tren nilai per bulan</h3>' + svgBatang(bl.map(function (b) { return BLN[+b.slice(5, 7) - 1].slice(0, 3) + (duaTahun && bl.length <= 14 ? ' ' + b.slice(2, 4) : ''); }), [{ nama: 'Nilai', warna: T.ac3, v: tv, label: true, des: 2 }], null, { h: 170, maks: 5 }) +
       '<p class="lb-cap" data-align="just">Rata-rata nilai kelas yang selesai pada bulan tersebut. Bulan tanpa batang berarti tidak ada kelas yang dinilai.</p>' +
-      '</section><section class="lb-pg"><h2>3. Apa Kata Peserta</h2>' + (K.pos.length || K.masukan.length ? '<p class="lb-cap" data-align="just">Dirangkum dari ' + K.total + ' komentar peserta. Komentar yang serupa digabung; isian kosong atau terlalu singkat tidak dihitung.</p>' : '') +
-      (K.pos.length ? '<h3>Hal yang paling diapresiasi peserta</h3><ol>' + K.pos.map(function (x) { return '<li>' + esc(kalimat(x.t)) + (x.n > 1 ? ' <small>(disebut ' + x.n + ' kali)</small>' : '') + '</li>'; }).join('') + '</ol>' : '<p>' + kuning('belum ada komentar peserta yang dapat dirangkum pada periode ini') + '</p>') +
-      (K.masukan.length ? '<h3>Masukan untuk pengembangan</h3><ul>' + K.masukan.map(function (x) { return '<li>' + esc(x.saran) + ' <small>(dari ' + x.n + ' komentar, mis. “' + esc(potong(x.asal, 90)) + '”)</small></li>'; }).join('') + '</ul>' : '<p data-align="just">Tidak ada masukan negatif yang menonjol dari peserta pada periode ini.</p>') +
+      '</section><section class="lb-pg"><h2>3. Apa Kata Peserta</h2>' + (K.total ? '<p class="lb-cap" data-align="just">Rangkuman seluruh ' + K.total + ' komentar peserta, dikelompokkan per tema. Persentase = jumlah komentar yang menyebut tema tersebut dibanding seluruh komentar; satu komentar dapat menyebut lebih dari satu tema sehingga jumlah persentase dapat melebihi 100%.</p>' : '') +
+      (K.pos.length ? '<h3>Hal yang diapresiasi peserta</h3>' + tabelTema(K.pos, T) : '<p>' + kuning('belum ada komentar peserta yang dapat dirangkum pada periode ini') + '</p>') +
+      (K.masukan.length ? '<h3>Masukan untuk pengembangan</h3>' + tabelTema(K.masukan, T, true) : (K.total ? '<p data-align="just">Tidak ada masukan negatif dari peserta pada periode ini.</p>' : '')) +
+      (K.lain ? '<p class="lb-cap">' + K.lain + ' komentar (' + D.fmt(K.lain / K.total * 100, 0) + '%) tidak memuat penilaian yang dapat dikelompokkan sehingga tidak masuk tema mana pun.</p>' : '') +
       daftarKelasIns(o, K);
     return h;
+  }
+  function tabelTema(L2, T, neg) {
+    return tabel([th(neg ? 'Masukan peserta' : 'Tema', 34), th('Contoh komentar peserta', 46), th('Komentar yang menyebut', 20)], L2.map(function (x) {
+      var pc = Math.round(x.p * 100);
+      return '<tr>' + td('<b>' + esc(x.nama) + '</b>') + td('<i>“' + esc(kalimat(x.contoh)) + '”</i>') +
+        td('<b>' + pc + '%</b> <small>(' + x.n + ' komentar)</small><span class="lb-pbar"><span style="width:' + Math.max(2, pc) + '%;background:#' + (neg ? 'D69E2E' : T.ac3) + '"></span></span>', { cls: 'c' }) + '</tr>';
+    }), 'lb-kecil');
   }
   function judulOrang(t) { return String(t || '').toLowerCase().replace(/(^|[\s.'-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
   /* daftar kelas dipecah per halaman agar tabel tidak terpotong; ttd selalu ikut halaman terakhir */
@@ -293,7 +321,7 @@
     var kep = [th('No', 6), th('Tanggal selesai', 16), th('Judul pembelajaran', 54), th('Angkatan', 10), th('Nilai', 14)];
     var catatan = '<p class="lb-cap" data-align="just">* Total JP = akumulasi Jam Pembelajaran (1 JP = 45 menit) seluruh kelas yang diajar selama periode laporan, dari kolom Durasi Mengajar. Nilai = rata-rata butir penilaian instruktur (Engagement, Relevance, Satisfaction, Rating) dari Evaluasi Level 1, skala 1–5. Sumber: Data - Instruktur EL1, Dashboard Kinerja UPDL Semarang.</p>';
     // kapasitas baris: halaman komentar menyisakan ruang sesuai panjang komentar; halaman lanjutan ±26 baris; ttd + catatan ±9 baris
-    var pakaiKom = 6 + K.pos.length * 1.4 + K.masukan.length * 2.2, kap = [Math.max(0, Math.floor(34 - pakaiKom))], TTD = 9, out = '', i = 0, hal = 0;
+    var pakaiKom = 7 + K.pos.length * 2.3 + K.masukan.length * 2.6 + (K.lain ? 1.5 : 0), kap = [Math.max(0, Math.floor(34 - pakaiKom))], TTD = 9, out = '', i = 0, hal = 0;
     while (i < rows.length) {
       var c = hal === 0 ? kap[0] : 26, isi = [], w = 0;
       while (i < rows.length && w + rows[i].b <= c) { w += rows[i].b; isi.push(rows[i].h); i++; }
