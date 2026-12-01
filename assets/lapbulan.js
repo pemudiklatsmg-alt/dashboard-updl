@@ -247,8 +247,6 @@
     L.ins = String(o.i);
     // pembanding: rata-rata seluruh instruktur & peringkat
     var S0 = 0, C0 = 0; d.list.forEach(function (x) { S0 += x.s; C0 += x.c; }); var rata = C0 ? S0 / C0 : null;
-    var urut = d.list.filter(function (x) { return x.nilai !== null; }).sort(function (a, b) { return b.nilai - a.nilai; }), rank = urut.indexOf(o) + 1;
-    var persen = urut.length > 1 ? Math.round((1 - (rank - 1) / (urut.length - 1)) * 100) : 100;
     // per aspek (Ins-Eng-…, Ins-Rel-…)
     var asp = {}, aspAll = {}, ordA = [];
     d.E.butir.forEach(function (b, k) {
@@ -269,8 +267,8 @@
     var jp = o.dur, K = rangkumKom(o.kom);   // kolom Durasi Mengajar sudah dalam JP
     var h = '<section class="lb-pg">' + banner('instruktur', T.judul, 'Periode ' + R.teks + ' · UPDL Semarang') +
       tabel([th('Nama instruktur', 34), th('NIP', 16), th('Tipe instruktur', 28), th('Unit induk', 22)], ['<tr>' + td('<b>' + esc(o.nama) + '</b>') + td(esc(o.nip || '–')) + td(esc(o.tipe || '–')) + td(esc(o.unit || '–')) + '</tr>'], 'lb-kecil') +
-      tabel([th('Nilai rata-rata (skala 5)', 25), th('Predikat', 19), th('Kelas diajar', 18), th('Total JP*', 18), th('Posisi', 20)],
-        ['<tr>' + td('<b>' + D.fmt(o.nilai, 2) + '</b>', { bg: T.soft, cls: 'c' }) + td('<b>' + predikat(o.nilai) + '</b>', { cls: 'c' }) + td('<b>' + o.pel.length + '</b>', { cls: 'c' }) + td('<b>' + (jp ? D.fmt(jp, 0) + ' JP' : '–') + '</b>', { cls: 'c' }) + td('<b>' + (rank ? 'Top ' + Math.max(1, 100 - persen + 1) + '%' : '–') + '</b><br><small>' + rank + ' dari ' + urut.length + ' instruktur</small>', { cls: 'c' }) + '</tr>'], 'lb-kartu') +
+      tabel([th('Nilai rata-rata (skala 5)', 28), th('Predikat', 24), th('Kelas diajar', 24), th('Total JP*', 24)],
+        ['<tr>' + td('<b>' + D.fmt(o.nilai, 2) + '</b>', { bg: T.soft, cls: 'c' }) + td('<b>' + predikat(o.nilai) + '</b>', { cls: 'c' }) + td('<b>' + o.pel.length + '</b>', { cls: 'c' }) + td('<b>' + (jp ? D.fmt(jp, 0) + ' JP' : '–') + '</b>', { cls: 'c' }) + '</tr>'], 'lb-kartu') +
       '<h2>1. Ringkasan</h2><p data-align="just">Selama periode ' + esc(R.teks) + ', ' + esc(judulOrang(o.nama)) + ' mengajar di <b>' + o.pel.length + ' kelas</b>' + (jp ? ' (total <b>' + D.fmt(jp, 0) + ' JP</b>)' : '') + ' dengan nilai rata-rata penilaian peserta <b>' + D.fmt(o.nilai, 2) + '</b> dari skala 5 (' + predikat(o.nilai).toLowerCase() + '), ' +
         (rata !== null ? (o.nilai >= rata ? '<b>' + D.fmt(o.nilai - rata, 2) + ' poin di atas</b>' : '<b>' + D.fmt(rata - o.nilai, 2) + ' poin di bawah</b>') + ' rata-rata seluruh instruktur UPDL Semarang (' + D.fmt(rata, 2) + ')' : '') + '.' +
         (kuat.length > 1 ? ' Aspek terkuat adalah <b>' + esc(kuat[0].nama.split(' (')[0].toLowerCase()) + '</b> (' + D.fmt(kuat[0].v, 2) + '), sedangkan aspek yang paling dapat dikembangkan adalah <b>' + esc(kuat[kuat.length - 1].nama.split(' (')[0].toLowerCase()) + '</b> (' + D.fmt(kuat[kuat.length - 1].v, 2) + ').' : '') + '</p>' +
@@ -280,18 +278,36 @@
       }), 'lb-kecil') +
       '<h3>Tren nilai per bulan</h3>' + svgBatang(bl.map(function (b) { return BLN[+b.slice(5, 7) - 1].slice(0, 3) + (duaTahun && bl.length <= 14 ? ' ' + b.slice(2, 4) : ''); }), [{ nama: 'Nilai', warna: T.ac3, v: tv, label: true, des: 2 }], null, { h: 170, maks: 5 }) +
       '<p class="lb-cap">Rata-rata nilai kelas yang selesai pada bulan tersebut. Bulan tanpa batang berarti tidak ada kelas yang dinilai.</p>' +
-      '<h2>3. Apa Kata Peserta</h2>' + (K.pos.length || K.masukan.length ? '<p class="lb-cap">Dirangkum dari ' + K.total + ' komentar peserta. Komentar yang serupa digabung; isian kosong atau terlalu singkat tidak dihitung. Komentar dapat disunting atau dihapus sebelum diunduh.</p>' : '') +
+      '</section><section class="lb-pg"><h2>3. Apa Kata Peserta</h2>' + (K.pos.length || K.masukan.length ? '<p class="lb-cap">Dirangkum dari ' + K.total + ' komentar peserta. Komentar yang serupa digabung; isian kosong atau terlalu singkat tidak dihitung. Komentar dapat disunting atau dihapus sebelum diunduh.</p>' : '') +
       (K.pos.length ? '<h3>Hal yang paling diapresiasi peserta</h3><ol>' + K.pos.map(function (x) { return '<li>' + esc(kalimat(x.t)) + (x.n > 1 ? ' <small>(disebut ' + x.n + ' kali)</small>' : '') + '</li>'; }).join('') + '</ol>' : '<p>' + kuning('belum ada komentar peserta yang dapat dirangkum pada periode ini') + '</p>') +
       (K.masukan.length ? '<h3>Masukan untuk pengembangan</h3><ul>' + K.masukan.map(function (x) { return '<li>' + esc(x.saran) + ' <small>(dari ' + x.n + ' komentar, mis. “' + esc(potong(x.asal, 90)) + '”)</small></li>'; }).join('') + '</ul>' : '<p data-align="just">Tidak ada masukan negatif yang menonjol dari peserta pada periode ini.</p>') +
-      '</section>' +
-      '<section class="lb-pg"><h2>4. Daftar Kelas yang Diajar</h2>' + tabel([th('No', 6), th('Tanggal selesai', 16), th('Judul pembelajaran', 54), th('Angkatan', 10), th('Nilai', 14)], o.pel.slice().sort(function (a, b) { return a.tg < b.tg ? -1 : 1; }).map(function (p, n) {
-        return '<tr>' + td(n + 1, { cls: 'c' }) + td(esc(+p.tg.slice(8, 10) + ' ' + BLN[+p.tg.slice(5, 7) - 1].slice(0, 3) + ' ' + p.tg.slice(0, 4))) + td(esc(p.judul)) + td(esc(p.angkatan || '–'), { cls: 'c' }) + td('<b>' + D.fmt(p.nilai, 2) + '</b>', { cls: 'c' }) + '</tr>';
-      }), 'lb-kecil') +
-      '<p class="lb-cap">* Total JP = akumulasi Jam Pembelajaran (1 JP = 45 menit) seluruh kelas yang diajar selama periode laporan, dari kolom Durasi Mengajar. Nilai = rata-rata butir penilaian instruktur (Engagement, Relevance, Satisfaction, Rating) dari Evaluasi Level 1, skala 1–5. Sumber: Data - Instruktur EL1, Dashboard Kinerja UPDL Semarang.</p>' +
-      ttdIns() + '</section>';
+      daftarKelasIns(o, K);
     return h;
   }
   function judulOrang(t) { return String(t || '').toLowerCase().replace(/(^|[\s.'-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+  /* daftar kelas dipecah per halaman agar tabel tidak terpotong; ttd selalu ikut halaman terakhir */
+  function daftarKelasIns(o, K) {
+    var rows = o.pel.slice().sort(function (a, b) { return a.tg < b.tg ? -1 : 1; }).map(function (p, n) {
+      return { b: String(p.judul).length > 62 ? 1.7 : 1, h: '<tr>' + td(n + 1, { cls: 'c' }) + td(esc(+p.tg.slice(8, 10) + ' ' + BLN[+p.tg.slice(5, 7) - 1].slice(0, 3) + ' ' + p.tg.slice(0, 4))) + td(esc(p.judul)) + td(esc(p.angkatan || '–'), { cls: 'c' }) + td('<b>' + D.fmt(p.nilai, 2) + '</b>', { cls: 'c' }) + '</tr>' };
+    });
+    var kep = [th('No', 6), th('Tanggal selesai', 16), th('Judul pembelajaran', 54), th('Angkatan', 10), th('Nilai', 14)];
+    var catatan = '<p class="lb-cap">* Total JP = akumulasi Jam Pembelajaran (1 JP = 45 menit) seluruh kelas yang diajar selama periode laporan, dari kolom Durasi Mengajar. Nilai = rata-rata butir penilaian instruktur (Engagement, Relevance, Satisfaction, Rating) dari Evaluasi Level 1, skala 1–5. Sumber: Data - Instruktur EL1, Dashboard Kinerja UPDL Semarang.</p>';
+    // kapasitas baris: halaman komentar menyisakan ruang sesuai panjang komentar; halaman lanjutan ±26 baris; ttd + catatan ±9 baris
+    var pakaiKom = 6 + K.pos.length * 1.4 + K.masukan.length * 2.2, kap = [Math.max(0, Math.floor(34 - pakaiKom))], TTD = 9, out = '', i = 0, hal = 0;
+    while (i < rows.length) {
+      var c = hal === 0 ? kap[0] : 26, isi = [], w = 0;
+      while (i < rows.length && w + rows[i].b <= c) { w += rows[i].b; isi.push(rows[i].h); i++; }
+      if (!isi.length && hal === 0) { out += '</section><section class="lb-pg">'; hal++; continue; }
+      if (!isi.length) { isi.push(rows[i].h); i++; }
+      var akhir = i >= rows.length, muatTtd = akhir && w + TTD <= c;
+      if (akhir && !muatTtd && isi.length > 6) { isi.splice(-4); i -= 4; akhir = false; }   // ttd tidak sendirian di halaman baru: bawa 4 baris terakhir
+      out += (hal === 0 ? '' : '</section><section class="lb-pg">') + '<h2>4. Daftar Kelas yang Diajar' + (hal > 0 && out.indexOf('<h2>4.') >= 0 ? ' (lanjutan)' : '') + '</h2>' + tabel(kep, isi, 'lb-kecil');
+      if (akhir) out += muatTtd ? catatan + ttdIns() : '</section><section class="lb-pg">' + catatan + ttdIns();
+      hal++;
+    }
+    if (!rows.length) out += catatan + ttdIns();
+    return out + '</section>';
+  }
   function ttdIns() {
     var P = window.DashLap && window.DashLap.penandatangan('tl'), O = A().S.data && A().S.data.org;
     var jab = 'TL Evaluasi dan Pengendalian Mutu Kinerja', r = O ? (O.pegawai || []).filter(function (x) { return /^TL EVALUASI DAN PENGENDALIAN MUTU/i.test(String(x[1] || '')); })[0] : null;
