@@ -53,7 +53,7 @@ var TAB = {
   LOG: 'Log Login', AKUN: 'Akun Lihat', TUGASLAIN: 'Tugas Lain',
   SURVEI_TANYA: 'Survei Pertanyaan', SURVEI_JAWAB: 'Survei Jawaban',
   AUDIT: 'Audit Internal', AUDITSKOR: 'Audit Internal - Skor',
-  NOTULEN: 'Notulen', NOTULEN_ISI: 'Notulen Isi'
+  NOTULEN: 'Notulen', NOTULEN_ISI: 'Notulen Isi', TTD: 'Tanda Tangan'
 };
 var TAB_LAMA_ = { TINDAKLANJUT: 'Tindak Lanjut Evaluasi' };
 /* Pakai nama tab lama bila tab dengan nama baru belum ada (masa peralihan) */
@@ -559,6 +559,10 @@ function doPost(e) {
       return json_(d);
     }
     if (req.aksi === 'foto') return json_(fotoPegawai_());
+    if (req.aksi === 'ttdGambar' || req.aksi === 'ttdSimpan') {
+      if (sesi.peran !== 'admin') throw new Error('Tanda tangan hanya untuk akun Admin.');
+      return json_(req.aksi === 'ttdGambar' ? bacaTtd_() : simpanTtd_(req, sesi.user));
+    }
     if (req.aksi === 'tugasLain') {
       if (sesi.peran !== 'admin') throw new Error('Tugas lain hanya untuk akun Admin.');
       var lk = LockService.getScriptLock(); lk.waitLock(20000);
@@ -996,6 +1000,28 @@ function aggInstruktur_(ss) {
   });
   return { butir: B.map(function (b) { return b.label; }), instruktur: ins,
     pel: urut.map(function (k) { var x = g[k]; return [x.i, x.tg, x.j, x.a, x.n, bulatkan_(x.s), x.c, x.d, x.k]; }) };
+}
+/* Gambar tanda tangan (PNG data URI) per penandatangan laporan; tab "Tanda Tangan" disembunyikan, hanya untuk Admin */
+function tabTtd_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(TAB.TTD);
+  if (!sh) { sh = ss.insertSheet(TAB.TTD); sh.getRange(1, 1, 1, 4).setValues([['Kode', 'Jabatan', 'Gambar', 'Diperbarui']]).setFontWeight('bold'); sh.hideSheet(); }
+  return sh;
+}
+function bacaTtd_() {
+  var sh = tabTtd_(), n = sh.getLastRow(), o = {};
+  if (n > 1) sh.getRange(2, 1, n - 1, 3).getValues().forEach(function (r) { if (r[0] && /^data:image\/png;base64,/.test(String(r[2]))) o[String(r[0]).trim()] = String(r[2]); });
+  return { ok: true, ttd: o };
+}
+function simpanTtd_(req, user) {
+  var k = String(req.kode || ''), g = String(req.gambar || ''), J = { tl: 'TL EPMK', asman: 'Asman Penyelenggaraan Pembelajaran', mgr: 'Manajer UPDL Semarang' };
+  if (!J[k]) throw new Error('Penandatangan tidak dikenal.');
+  if (g && (!/^data:image\/png;base64,/.test(g) || g.length > 49000)) throw new Error('Gambar tanda tangan harus PNG dan berukuran kecil.');
+  var sh = tabTtd_(), n = sh.getLastRow(), r = -1;
+  if (n > 1) sh.getRange(2, 1, n - 1, 1).getValues().forEach(function (x, i) { if (String(x[0]).trim() === k) r = i + 2; });
+  if (r < 0) r = Math.max(2, n + 1);
+  sh.getRange(r, 1, 1, 4).setValues([[k, J[k], g, new Date()]]);
+  catatUbah_(user, 'dashboard', TAB.TTD, g ? 'Tanda tangan ' + J[k] + ' diperbarui' : 'Tanda tangan ' + J[k] + ' dihapus', '');
+  return { ok: true };
 }
 /* Komentar peserta untuk instruktur: dipecah per tanda #, isian kosong / basa-basi singkat dibuang */
 var KOM_BUANG_ = /^(ok+e?|oke+|baik|bagus|sesuai|sangat sesuai|sudah sesuai|cukup|mantap|puas|sangat puas|terima ?kasih|terimakasih|tks|thanks?|sangat baik|baik sekali|sudah baik|sip|good|tidak ada|tidak|nihil|none|aman|lanjutkan|semangat|terbaik|top|keren|luar biasa)[.!]*$/i;

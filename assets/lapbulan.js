@@ -5,7 +5,8 @@
   var A = function () { return window.DashApp; }, D = window.Dash, esc = D.esc;
   var $ = function (id) { return document.getElementById(id); };
   var BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-  var L = { jenis: 'konman', ttd: ['mgr'] };
+  var L = { jenis: 'konman', ttd: ['mgr'], ttdImg: {} };
+  try { L.pakaiTtd = localStorage.getItem('updl_ttdimg') !== '0'; } catch (e) { L.pakaiTtd = true; }
   var TEMA = { konman: { ac: '0B3B6F', ac2: 'F5C400', soft: 'EAF1F8', ac3: '1572B6', nama: 'Kontrak Manajemen', judul: 'Laporan Kontrak Manajemen' }, risiko: { ac: '7B1E3A', ac2: 'E8B04B', soft: 'F7ECEF', ac3: 'B23A5A', nama: 'Pemantauan Risiko', judul: 'Laporan Pemantauan Risiko' },
     instruktur: { ac: '0F5E5A', ac2: 'F5C400', soft: 'E6F4F1', ac3: '1E9C8A', nama: 'Kinerja Instruktur', judul: 'Laporan Kinerja Instruktur' } };
   var LV = ['Rendah', 'Moderat', 'Tinggi', 'Sangat Tinggi', 'Ekstrem'], LV_BG = ['8FD19E', 'B5EBEE', 'F5D66B', 'F4A259', 'E5625E'], LV_FG = ['18233F', '18233F', '18233F', '18233F', 'FFFFFF'];
@@ -30,6 +31,7 @@
     '.lb-chart{display:block;width:100%;height:auto;margin:5px 0}.lb-cap{font-size:8.5pt;color:#5A6380;margin:0 0 8px}',
     '.lb-ind{page-break-inside:avoid;border-top:1px solid #E3E6EE;padding-top:8px;margin-top:8px}',
     '.lb-ttd{width:100%;border-collapse:collapse;margin-top:21px;page-break-inside:avoid}.lb-ttd td{width:50%;vertical-align:top;padding:0 8px;border:0}.lb-ttd p{margin:0 0 3px}.lb-ruang{height:55px}.lb-tengah{width:50%;margin:21px auto 0}',
+    '.lb-ttdimg{margin:3px 0!important;line-height:0}.lb-ttdimg img{height:16mm;width:auto;max-width:60mm}',
     '.kuning{background:#FFF176;border-radius:2px;padding:0 2px;color:#5A4A00}.kuning.terisi{background:none;color:inherit;padding:0}',
     '@media print{@page{size:A4;margin:0}@page land{size:A4 landscape;margin:0}body{margin:0}.lb-pg{box-shadow:none;margin:0;page-break-after:always;min-height:0}.lb-pg.landscape{page:land}.lb-pg:last-child{page-break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}'
   ].join('\n');
@@ -68,11 +70,45 @@
   }
 
   /* tanda tangan: 1 orang kanan; 2 orang tinggi kiri–rendah kanan; 3 orang + tengah bawah (sama dengan laporan Cetak) */
+  /* ruang tanda tangan: gambar tersimpan (bila dipilih) atau ruang kosong untuk ttd basah */
+  function ruangTtd(k) { var g = L.pakaiTtd && L.ttdImg && L.ttdImg[k]; return g ? '<p data-align="center" class="lb-ttdimg" contenteditable="false"><img src="' + g + '" alt="Tanda tangan"></p>' : '<p class="lb-ruang">&nbsp;</p>'; }
+  function muatTtd() {
+    if (L.ttdMuat) return; L.ttdMuat = true;
+    D.api({ aksi: 'ttdGambar', token: D.sesi().token }).then(function (r) { L.ttdImg = (r && r.ttd) || {}; var w = $('lbWrap'); if (w && !w.hidden) susun(); }).catch(function () { L.ttdMuat = false; });
+  }
+  function kontrolTtd() {
+    var ada = !!L.ttdImg.tl;
+    return '<div class="lb-ttdpil lb-ttdgb">' + (ada ? '<label><input type="checkbox" data-lbttdimg' + (L.pakaiTtd ? ' checked' : '') + '> Tempel ttd TL</label>' : '') +
+      '<label class="lb-ttdganti" title="Gambar tanda tangan TL EPMK disimpan di dashboard (hanya akun Admin)">' + (ada ? 'Ganti' : 'Unggah') + ' gambar ttd TL<input type="file" accept="image/*" data-lbttdfile hidden></label></div>';
+  }
+  /* unggah gambar ttd: latar putih dibuat transparan, dipotong rapat, diperkecil, lalu disimpan ke Apps Script */
+  function gantiTtd(inp) {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var sk = Math.min(1, 900 / im.width), c = document.createElement('canvas'); c.width = Math.round(im.width * sk); c.height = Math.round(im.height * sk);
+        var x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height);
+        var d = x.getImageData(0, 0, c.width, c.height), a = d.data, x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+        for (var i = 0; i < a.length; i += 4) { var l = (a[i] + a[i + 1] + a[i + 2]) / 3, al = l > 200 ? 0 : l < 90 ? 255 : Math.round((200 - l) / 110 * 255); a[i + 3] = Math.min(a[i + 3], al); if (al > 40) { var px = (i / 4) % c.width, py = Math.floor(i / 4 / c.width); if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; } }
+        if (x1 <= x0) return A().toast('Tanda tangan tidak terbaca. Pakai gambar tinta gelap di latar putih.');
+        x.putImageData(d, 0, 0);
+        var lebar = 360, url = '';
+        for (var t = 0; t < 4; t++) { var o = document.createElement('canvas'); o.width = lebar; o.height = Math.round((y1 - y0 + 1) * lebar / (x1 - x0 + 1)); o.getContext('2d').drawImage(c, x0, y0, x1 - x0 + 1, y1 - y0 + 1, 0, 0, o.width, o.height); url = o.toDataURL('image/png'); if (url.length < 48000) break; lebar = Math.round(lebar * 0.7); }
+        A().toast('Menyimpan tanda tangan…');
+        D.api({ aksi: 'ttdSimpan', token: D.sesi().token, kode: 'tl', gambar: url }).then(function (r) { if (!r || !r.ok) throw new Error((r && r.error) || 'gagal'); L.ttdImg.tl = url; L.pakaiTtd = true; susun(); A().toast('Tanda tangan TL tersimpan di dashboard.'); })
+          .catch(function (e) { A().toast('Tanda tangan gagal disimpan: ' + e.message, 7000); });
+      };
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(f); inp.value = '';
+  }
   function ttd() {
     var P = window.DashLap, RANK = { mgr: 0, asman: 1, tl: 2 };
     var S = L.ttd.slice().sort(function (a, b) { return RANK[a] - RANK[b]; }).map(P.penandatangan);
     if (!S.length) return '';
-    var k = function (p) { return p ? '<p data-align="center">' + esc(p.peran) + ',</p><p data-align="center"><b>' + esc(p.jab) + '</b></p><p class="lb-ruang">&nbsp;</p><p data-align="center"><b><u>' + (p.nama ? esc(p.nama) : kuning('nama')) + '</u></b></p>' + (p.nip ? '<p data-align="center"><small>NIP ' + esc(p.nip) + '</small></p>' : '') : '&nbsp;'; };
+    var k = function (p) { return p ? '<p data-align="center">' + esc(p.peran) + ',</p><p data-align="center"><b>' + esc(p.jab) + '</b></p>' + ruangTtd(p.k) + '<p data-align="center"><b><u>' + (p.nama ? esc(p.nama) : kuning('nama')) + '</u></b></p>' + (p.nip ? '<p data-align="center"><small>NIP ' + esc(p.nip) + '</small></p>' : '') : '&nbsp;'; };
     var rows = S.length === 1 ? [[null, S[0]]] : S.length === 2 ? [[S[0], S[1]]] : [[S[1], S[2]], ['tengah', S[0]]];
     var tgl = '<p data-align="center">Semarang, ' + esc(tglHariIni()) + '</p>';
     return '<table class="lb-ttd" data-tanpa-garis="1"><tbody>' + rows.map(function (r, i) {
@@ -130,10 +166,21 @@
   /* Untuk instruktur sendiri: rekap 12 bulan terakhir s.d. bulan terpilih, dari tab Data - Instruktur EL1.
      Komentar peserta dirangkum: komentar serupa digabung & dihitung, 5 komentar positif terbanyak, 1–2 masukan membangun. */
   var ASPEK_INS = { ENG: 'Keterlibatan peserta (Engagement)', REL: 'Relevansi materi (Relevance)', SAT: 'Kepuasan peserta (Satisfaction)', RAT: 'Penilaian umum (Rating)' };
+  /* periode laporan instruktur: preset (3/6/12/24 bulan terakhir, tahun berjalan) atau rentang bulan sendiri */
+  var PER_INS = [['3', '3 bulan terakhir'], ['6', '6 bulan terakhir'], ['12', '12 bulan terakhir'], ['thn', 'Tahun berjalan'], ['24', '2 tahun terakhir'], ['atur', 'Atur sendiri…']];
+  L.per = L.per || { mode: '12', dari: '', sampai: '' };
+  function ym(y, m) { while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; } return y + '-' + ('0' + m).slice(-2); }
   function rentang() {
-    var S = A().S, y = S.tahun, m = S.bulan, ay = m === 12 ? y : y - 1, am = m === 12 ? 1 : m + 1;
-    var dari = ay + '-' + ('0' + am).slice(-2) + '-01', akhir = new Date(y, m, 0), sampai = y + '-' + ('0' + m).slice(-2) + '-' + ('0' + akhir.getDate()).slice(-2);
-    return { dari: dari, sampai: sampai, teks: BLN[am - 1].slice(0, 3) + ' ' + ay + ' – ' + BLN[m - 1].slice(0, 3) + ' ' + y };
+    var S = A().S, y = S.tahun, m = S.bulan, P = L.per, a, b = ym(y, m);
+    if (P.mode === 'thn') a = ym(y, 1); else if (P.mode === 'atur' && P.dari && P.sampai) { a = P.dari < P.sampai ? P.dari : P.sampai; b = P.dari < P.sampai ? P.sampai : P.dari; } else a = ym(y, m - (+P.mode || 12) + 1);
+    var by = +b.slice(0, 4), bm = +b.slice(5, 7), akhir = new Date(by, bm, 0).getDate();
+    var nm = function (x) { return BLN[+x.slice(5, 7) - 1].slice(0, 3) + ' ' + x.slice(0, 4); };
+    return { a: a, b: b, dari: a + '-01', sampai: b + '-' + ('0' + akhir).slice(-2), teks: a === b ? nm(a) : nm(a) + ' – ' + nm(b) };
+  }
+  function pilihPeriode() {
+    var P = L.per, R = rentang();
+    return '<label class="lb-ins">Periode <select class="inp" data-lbper aria-label="Periode laporan">' + PER_INS.map(function (x) { return '<option value="' + x[0] + '"' + (P.mode === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
+      (P.mode === 'atur' ? '<label class="lb-ins">dari <input class="inp" type="month" data-lbdari value="' + R.a + '"></label><label class="lb-ins">s.d. <input class="inp" type="month" data-lbsampai value="' + R.b + '"></label>' : '');
   }
   function insData() {
     var E = (A().S.data && A().S.data.eval && A().S.data.eval.instruktur) || null, R = rentang();
@@ -144,7 +191,7 @@
       var o = ins[p[0]]; if (!o || p[1] < R.dari || p[1] > R.sampai) return;
       var s = 0, c = 0; for (var k = 0; k < nb; k++) { o.bs[k] += p[5][k] || 0; o.bc[k] += p[6][k] || 0; s += p[5][k] || 0; c += p[6][k] || 0; }
       o.s += s; o.c += c; o.dur += p[7] || 0; (p[8] || []).forEach(function (t) { o.kom.push(t); });
-      o.pel.push({ tg: p[1], judul: p[2], angkatan: p[3], nilai: c ? s / c : null });
+      o.pel.push({ tg: p[1], judul: p[2], angkatan: p[3], nilai: c ? s / c : null, jp: (p[7] || 0) / 45 });
     });
     var list = ins.filter(function (o) { return o.pel.length && !/^system$/i.test(o.nip); }).map(function (o) { o.nilai = o.c ? o.s / o.c : null; return o; });
     list.sort(function (a, b) { return a.nama.localeCompare(b.nama); });
@@ -215,14 +262,15 @@
     var aspL = ordA.map(function (k) { return { k: k, nama: ASPEK_INS[k], v: nA(asp[k]), r: nA(aspAll[k]) }; });
     var kuat = aspL.filter(function (x) { return x.v !== null; }).sort(function (a, b) { return b.v - a.v; });
     // tren bulanan
-    var bl = [], cur = R.dari.slice(0, 7);
-    for (var i = 0; i < 12; i++) { bl.push(cur); var yy = +cur.slice(0, 4), mm = +cur.slice(5, 7) + 1; if (mm > 12) { mm = 1; yy++; } cur = yy + '-' + ('0' + mm).slice(-2); }
+    var bl = [], cur = R.a;
+    while (cur <= R.b && bl.length < 36) { bl.push(cur); cur = ym(+cur.slice(0, 4), +cur.slice(5, 7) + 1); }
+    var duaTahun = bl.length && bl[0].slice(0, 4) !== bl[bl.length - 1].slice(0, 4);
     var tv = bl.map(function (b) { var s = 0, c = 0; o.pel.forEach(function (p) { if (p.tg.slice(0, 7) === b && p.nilai !== null) { s += p.nilai; c++; } }); return c ? s / c : null; });
-    var jam = o.dur / 60, K = rangkumKom(o.kom);
+    var jp = o.dur / 45, K = rangkumKom(o.kom);
     var h = '<section class="lb-pg">' + banner('instruktur', T.judul, 'Periode ' + R.teks + ' · UPDL Semarang') +
       tabel([th('Nama instruktur', 34), th('NIP', 16), th('Tipe instruktur', 28), th('Unit induk', 22)], ['<tr>' + td('<b>' + esc(o.nama) + '</b>') + td(esc(o.nip || '–')) + td(esc(o.tipe || '–')) + td(esc(o.unit || '–')) + '</tr>'], 'lb-kecil') +
-      tabel([th('Nilai rata-rata (skala 5)', 25), th('Predikat', 19), th('Kelas diajar', 18), th('Jam mengajar*', 18), th('Posisi', 20)],
-        ['<tr>' + td('<b>' + D.fmt(o.nilai, 2) + '</b>', { bg: T.soft, cls: 'c' }) + td('<b>' + predikat(o.nilai) + '</b>', { cls: 'c' }) + td('<b>' + o.pel.length + '</b>', { cls: 'c' }) + td('<b>' + (jam ? D.fmt(jam, 0) : '–') + '</b>', { cls: 'c' }) + td('<b>' + (rank ? 'Top ' + Math.max(1, 100 - persen + 1) + '%' : '–') + '</b><br><small>' + rank + ' dari ' + urut.length + ' instruktur</small>', { cls: 'c' }) + '</tr>'], 'lb-kartu') +
+      tabel([th('Nilai rata-rata (skala 5)', 25), th('Predikat', 19), th('Kelas diajar', 18), th('Jam Pembelajaran*', 18), th('Posisi', 20)],
+        ['<tr>' + td('<b>' + D.fmt(o.nilai, 2) + '</b>', { bg: T.soft, cls: 'c' }) + td('<b>' + predikat(o.nilai) + '</b>', { cls: 'c' }) + td('<b>' + o.pel.length + '</b>', { cls: 'c' }) + td('<b>' + (jp ? D.fmt(jp, 1) + ' JP' : '–') + '</b>', { cls: 'c' }) + td('<b>' + (rank ? 'Top ' + Math.max(1, 100 - persen + 1) + '%' : '–') + '</b><br><small>' + rank + ' dari ' + urut.length + ' instruktur</small>', { cls: 'c' }) + '</tr>'], 'lb-kartu') +
       '<h2>1. Ringkasan</h2><p data-align="just">Selama periode ' + esc(R.teks) + ', ' + esc(judulOrang(o.nama)) + ' mengajar di <b>' + o.pel.length + ' kelas</b> dengan nilai rata-rata penilaian peserta <b>' + D.fmt(o.nilai, 2) + '</b> dari skala 5 (' + predikat(o.nilai).toLowerCase() + '), ' +
         (rata !== null ? (o.nilai >= rata ? '<b>' + D.fmt(o.nilai - rata, 2) + ' poin di atas</b>' : '<b>' + D.fmt(rata - o.nilai, 2) + ' poin di bawah</b>') + ' rata-rata seluruh instruktur UPDL Semarang (' + D.fmt(rata, 2) + ')' : '') + '.' +
         (kuat.length > 1 ? ' Aspek terkuat adalah <b>' + esc(kuat[0].nama.split(' (')[0].toLowerCase()) + '</b> (' + D.fmt(kuat[0].v, 2) + '), sedangkan aspek yang paling dapat dikembangkan adalah <b>' + esc(kuat[kuat.length - 1].nama.split(' (')[0].toLowerCase()) + '</b> (' + D.fmt(kuat[kuat.length - 1].v, 2) + ').' : '') + '</p>' +
@@ -230,16 +278,16 @@
         var sl = x.v !== null && x.r !== null ? x.v - x.r : null;
         return '<tr>' + td(esc(x.nama)) + td('<b>' + D.fmt(x.v, 2) + '</b>', { cls: 'c' }) + td(D.fmt(x.r, 2), { cls: 'c' }) + td(sl === null ? '–' : (sl >= 0 ? '+' : '−') + D.fmt(Math.abs(sl), 2), { cls: 'c', fg: sl === null ? undefined : sl >= 0 ? '1F8A4C' : 'C53030' }) + '</tr>';
       }), 'lb-kecil') +
-      '<h3>Tren nilai per bulan</h3>' + svgBatang(bl.map(function (b) { return BLN[+b.slice(5, 7) - 1].slice(0, 3); }), [{ nama: 'Nilai', warna: T.ac3, v: tv, label: true, des: 2 }], null, { h: 170, maks: 5 }) +
+      '<h3>Tren nilai per bulan</h3>' + svgBatang(bl.map(function (b) { return BLN[+b.slice(5, 7) - 1].slice(0, 3) + (duaTahun && bl.length <= 14 ? ' ' + b.slice(2, 4) : ''); }), [{ nama: 'Nilai', warna: T.ac3, v: tv, label: true, des: 2 }], null, { h: 170, maks: 5 }) +
       '<p class="lb-cap">Rata-rata nilai kelas yang selesai pada bulan tersebut. Bulan tanpa batang berarti tidak ada kelas yang dinilai.</p>' +
       '<h2>3. Apa Kata Peserta</h2>' + (K.pos.length || K.masukan.length ? '<p class="lb-cap">Dirangkum dari ' + K.total + ' komentar peserta. Komentar yang serupa digabung; isian kosong atau terlalu singkat tidak dihitung. Komentar dapat disunting atau dihapus sebelum diunduh.</p>' : '') +
       (K.pos.length ? '<h3>Hal yang paling diapresiasi peserta</h3><ol>' + K.pos.map(function (x) { return '<li>' + esc(kalimat(x.t)) + (x.n > 1 ? ' <small>(disebut ' + x.n + ' kali)</small>' : '') + '</li>'; }).join('') + '</ol>' : '<p>' + kuning('belum ada komentar peserta yang dapat dirangkum pada periode ini') + '</p>') +
       (K.masukan.length ? '<h3>Masukan untuk pengembangan</h3><ul>' + K.masukan.map(function (x) { return '<li>' + esc(x.saran) + ' <small>(dari ' + x.n + ' komentar, mis. “' + esc(potong(x.asal, 90)) + '”)</small></li>'; }).join('') + '</ul>' : '<p data-align="just">Tidak ada masukan negatif yang menonjol dari peserta pada periode ini.</p>') +
       '</section>' +
-      '<section class="lb-pg"><h2>4. Daftar Kelas yang Diajar</h2>' + tabel([th('No', 6), th('Tanggal selesai', 16), th('Judul pembelajaran', 54), th('Angkatan', 10), th('Nilai', 14)], o.pel.slice().sort(function (a, b) { return a.tg < b.tg ? -1 : 1; }).map(function (p, n) {
-        return '<tr>' + td(n + 1, { cls: 'c' }) + td(esc(+p.tg.slice(8, 10) + ' ' + BLN[+p.tg.slice(5, 7) - 1].slice(0, 3) + ' ' + p.tg.slice(0, 4))) + td(esc(p.judul)) + td(esc(p.angkatan || '–'), { cls: 'c' }) + td('<b>' + D.fmt(p.nilai, 2) + '</b>', { cls: 'c' }) + '</tr>';
+      '<section class="lb-pg"><h2>4. Daftar Kelas yang Diajar</h2>' + tabel([th('No', 6), th('Tanggal selesai', 15), th('Judul pembelajaran', 49), th('Angkatan', 10), th('JP', 8), th('Nilai', 12)], o.pel.slice().sort(function (a, b) { return a.tg < b.tg ? -1 : 1; }).map(function (p, n) {
+        return '<tr>' + td(n + 1, { cls: 'c' }) + td(esc(+p.tg.slice(8, 10) + ' ' + BLN[+p.tg.slice(5, 7) - 1].slice(0, 3) + ' ' + p.tg.slice(0, 4))) + td(esc(p.judul)) + td(esc(p.angkatan || '–'), { cls: 'c' }) + td(p.jp ? D.fmt(p.jp, 1) : '–', { cls: 'c' }) + td('<b>' + D.fmt(p.nilai, 2) + '</b>', { cls: 'c' }) + '</tr>';
       }), 'lb-kecil') +
-      '<p class="lb-cap">* Jam mengajar dari kolom Durasi Mengajar (menit) dibagi 60. Nilai = rata-rata butir penilaian instruktur (Engagement, Relevance, Satisfaction, Rating) dari Evaluasi Level 1, skala 1–5. Sumber: Data - Instruktur EL1, Dashboard Kinerja UPDL Semarang.</p>' +
+      '<p class="lb-cap">* JP = Jam Pembelajaran (1 JP = 45 menit), total dari kolom Durasi Mengajar. Nilai = rata-rata butir penilaian instruktur (Engagement, Relevance, Satisfaction, Rating) dari Evaluasi Level 1, skala 1–5. Sumber: Data - Instruktur EL1, Dashboard Kinerja UPDL Semarang.</p>' +
       ttdIns() + '</section>';
     return h;
   }
@@ -249,7 +297,7 @@
     var jab = 'TL Evaluasi dan Pengendalian Mutu Kinerja', r = O ? (O.pegawai || []).filter(function (x) { return /^TL EVALUASI DAN PENGENDALIAN MUTU/i.test(String(x[1] || '')); })[0] : null;
     if (r && r[1]) jab = judulOrang(r[1]).replace(/^Tl\b/, 'TL').replace(/\bDan\b/g, 'dan');
     var nama = P && P.nama, nip = P && P.nip;
-    return '<table class="lb-ttd" data-tanpa-garis="1"><tbody><tr><td data-w="50">&nbsp;</td><td data-w="50"><p data-align="center">Semarang, ' + esc(tglHariIni()) + '</p><p data-align="center">Mengetahui,</p><p data-align="center"><b>' + esc(jab) + '</b></p><p class="lb-ruang">&nbsp;</p><p data-align="center"><b><u>' + (nama ? esc(nama) : kuning('nama')) + '</u></b></p>' + (nip ? '<p data-align="center"><small>NIP ' + esc(nip) + '</small></p>' : '') + '</td></tr></tbody></table>';
+    return '<table class="lb-ttd" data-tanpa-garis="1"><tbody><tr><td data-w="50">&nbsp;</td><td data-w="50"><p data-align="center">Semarang, ' + esc(tglHariIni()) + '</p><p data-align="center">Mengetahui,</p><p data-align="center"><b>' + esc(jab) + '</b></p>' + ruangTtd('tl') + '<p data-align="center"><b><u>' + (nama ? esc(nama) : kuning('nama')) + '</u></b></p>' + (nip ? '<p data-align="center"><small>NIP ' + esc(nip) + '</small></p>' : '') + '</td></tr></tbody></table>';
   }
 
   /* ======================= LAPORAN KONTRAK MANAJEMEN ======================= */
@@ -434,10 +482,14 @@
       w.addEventListener('click', klik); w.addEventListener('input', function (e) {
         var ul = w.querySelector('[data-lba="ulang"]'); if (ul && e.target.closest && e.target.closest('.lb-doc')) ul.disabled = false; var k = e.target.closest && e.target.closest('.kuning'); if (k) k.classList.toggle('terisi', teks(k.innerHTML) && teks(k.innerHTML) !== '[' + k.getAttribute('data-ph') + ']');
       });
-      w.addEventListener('change', function (e) { if (e.target.matches('[data-lbins]')) { L.ins = e.target.value; return susun(); } if (e.target.matches('[data-lbttd]')) { L.ttd = Array.prototype.filter.call(w.querySelectorAll('[data-lbttd]'), function (x) { return x.checked; }).map(function (x) { return x.value; }); susun(true); } });
+      w.addEventListener('change', function (e) { if (e.target.matches('[data-lbins]')) { L.ins = e.target.value; return susun(); }
+        if (e.target.matches('[data-lbper]')) { var R0 = rentang(); L.per.mode = e.target.value; if (L.per.mode === 'atur') { L.per.dari = R0.a; L.per.sampai = R0.b; } return susun(); }
+        if (e.target.matches('[data-lbdari],[data-lbsampai]')) { if (e.target.value) L.per[e.target.matches('[data-lbdari]') ? 'dari' : 'sampai'] = e.target.value; return susun(); }
+        if (e.target.matches('[data-lbttdimg]')) { L.pakaiTtd = e.target.checked; try { localStorage.setItem('updl_ttdimg', L.pakaiTtd ? '1' : '0'); } catch (x) { /* abaikan */ } return susun(true); }
+        if (e.target.matches('[data-lbttdfile]')) return gantiTtd(e.target); if (e.target.matches('[data-lbttd]')) { L.ttd = Array.prototype.filter.call(w.querySelectorAll('[data-lbttd]'), function (x) { return x.checked; }).map(function (x) { return x.value; }); susun(true); } });
     }
     if (w.hidden) { try { history.pushState({ updlLap: 1 }, ''); } catch (e) { /* abaikan */ } }
-    w.hidden = false; document.body.classList.add('lb-buka'); susun();
+    w.hidden = false; document.body.classList.add('lb-buka'); susun(); muatTtd();
   }
   // tutup laporan; tombol Kembali memakai riwayat browser agar tombol back browser/HP juga kembali ke dashboard
   function tutupLap(dariPop) {
@@ -448,14 +500,14 @@
   window.addEventListener('popstate', function () { if (history.state && history.state.updlLap) return; tutupLap(true); });
   function susun(hanyaTtd) {
     var w = $('lbWrap'), p = per(), T = TEMA[L.jenis];
-    if (hanyaTtd && w.querySelector('.lb-ttd')) { Array.prototype.forEach.call(w.querySelectorAll('.lb-ttd'), function (t) { t.outerHTML = ttd() || '<p></p>'; }); return; }
+    if (hanyaTtd && w.querySelector('.lb-ttd')) { Array.prototype.forEach.call(w.querySelectorAll('.lb-ttd'), function (t) { t.outerHTML = (L.jenis === 'instruktur' ? ttdIns() : ttd()) || '<p></p>'; }); return; }
     var isi = '';
     try { isi = L.jenis === 'konman' ? laporanKonman() : L.jenis === 'instruktur' ? laporanInstruktur() : laporanRisiko(); } catch (e) { isi = '<section class="lb-pg"><p>Laporan gagal disusun: ' + esc(e.message) + '</p></section>'; }
     var cek = function (k, t) { return '<label><input type="checkbox" data-lbttd value="' + k + '"' + (L.ttd.indexOf(k) >= 0 ? ' checked' : '') + '> ' + t + '</label>'; };
     w.innerHTML = '<div class="lb-bar"><button type="button" class="btn lb-kembali" data-lba="tutup">← Kembali ke dashboard</button><div class="seg" role="group" aria-label="Jenis laporan"><button type="button" data-lbj="konman" aria-pressed="' + (L.jenis === 'konman') + '">Kontrak Manajemen</button><button type="button" data-lbj="risiko" aria-pressed="' + (L.jenis === 'risiko') + '">Manajemen Risiko</button><button type="button" data-lbj="instruktur" aria-pressed="' + (L.jenis === 'instruktur') + '">Kinerja Instruktur</button></div>' +
-      (L.jenis === 'instruktur' ? pilihInstruktur() : '') +
+      (L.jenis === 'instruktur' ? pilihInstruktur() + pilihPeriode() : '') +
       '<div class="lb-info"><b>' + esc(p.nama) + '</b> · Klik teks untuk menyunting. Bagian <mark>kuning</mark> perlu diisi; latar kuning hilang setelah diisi.</div>' +
-      (L.jenis === 'instruktur' ? '' : '<div class="lb-ttdpil">Tanda tangan: ' + cek('tl', 'TL EPMK') + cek('asman', 'Asman') + cek('mgr', 'Manajer') + '</div>') +
+      (L.jenis === 'instruktur' ? '' : '<div class="lb-ttdpil">Tanda tangan: ' + cek('tl', 'TL EPMK') + cek('asman', 'Asman') + cek('mgr', 'Manajer') + '</div>') + kontrolTtd() +
       '<div class="lb-aksi"><button type="button" class="btn" data-lba="ulang" disabled title="Buang semua suntingan Anda dan kembalikan teks laporan seperti semula dari data">Kembalikan teks awal</button>' +
         '<div class="lb-unduh"><button type="button" class="btn primary" data-lbu aria-expanded="false" aria-haspopup="true">Unduh ▾</button><div class="lb-menu" role="menu" hidden>' +
         (L.jenis === 'instruktur' ? '' : '<button type="button" role="menuitem" data-lba="word"><b>Word</b><small>Dokumen laporan, masih bisa disunting</small></button>') +
@@ -611,6 +663,7 @@
             if (tg === 'SVG') { var im = PNG.get(n); if (im) { var sk = Math.min(1, (lebar / 15) / im.w); out.push(new X.Paragraph({ alignment: X.AlignmentType.CENTER, spacing: { after: 80 }, children: [new X.ImageRun({ type: 'png', data: im.data, transformation: { width: Math.round(im.w * sk), height: Math.round(im.h * sk) } })] })); } return; }
             if (tg === 'H2') { out.push(new X.Paragraph({ heading: X.HeadingLevel.HEADING_1, keepNext: true, shading: { fill: T.ac, type: X.ShadingType.CLEAR, color: 'auto' }, indent: { left: 120, right: 120 }, border: { right: { style: X.BorderStyle.SINGLE, size: 48, color: T.ac2, space: 6 } }, spacing: { before: 280, after: 120, line: 300 }, children: [new X.TextRun({ text: '  ', font: 'Arial' })].concat(runs(n, { c: 'FFFFFF', b: true, sz: 26 })) })); return; }
             if (tg === 'H1' || tg === 'H3') { out.push(new X.Paragraph({ heading: X.HeadingLevel.HEADING_2, keepNext: true, children: runs(n, {}) })); return; }
+            if (tg === 'P' && n.classList.contains('lb-ttdimg')) { var im0 = n.querySelector('img'), src = im0 ? im0.getAttribute('src') || '' : ''; if (/^data:image\/png;base64,/.test(src)) { var bin = atob(src.split(',')[1]), u8 = new Uint8Array(bin.length); for (var q = 0; q < bin.length; q++) u8[q] = bin.charCodeAt(q); var pw = (u8[16] << 24 | u8[17] << 16 | u8[18] << 8 | u8[19]), ph = (u8[20] << 24 | u8[21] << 16 | u8[22] << 8 | u8[23]), hh = 60; out.push(new X.Paragraph({ alignment: X.AlignmentType.CENTER, keepNext: true, spacing: { after: 40 }, children: [new X.ImageRun({ type: 'png', data: u8, transformation: { width: Math.round(pw * hh / ph), height: hh } })] })); } return; }
             if (tg === 'P') { if (n.classList.contains('lb-ruang')) { out.push(new X.Paragraph({ keepNext: true, spacing: { before: 700 }, children: [] })); return; } out.push(para(n, f, Object.assign(f.tengah ? { alignment: X.AlignmentType.CENTER } : {}, n.classList.contains('lb-cap') ? { keepNext: true } : {}))); return; }
             if (tg === 'OL' || tg === 'UL') { var inst = ++nOl; Array.prototype.forEach.call(n.children, function (li) { out.push(new X.Paragraph({ children: runs(li, f), numbering: { reference: tg === 'OL' ? 'ol' : 'ul', level: 0, instance: inst }, spacing: { after: 60 }, alignment: X.AlignmentType.JUSTIFIED })); }); return; }
             if (tg === 'TABLE') { out.push(tabelDocx(n, lebar)); out.push(new X.Paragraph({ spacing: { after: 80 }, children: [] })); return; }
