@@ -6,6 +6,7 @@
 (function () {
   // b = Baru, l = Lebih baik, p = Diperbaiki (masing-masing maksimal 2–3 poin)
   var RILIS = [
+    { v: '2.10', t: '1 Des 2026', b: ['Laporan Kinerja Instruktur (PDF) per instruktur: nilai per aspek, tren, total JP, rangkuman komentar peserta, daftar kelas; periode bisa dipilih', 'Tanda tangan TL EPMK bisa disimpan di dashboard dan langsung ditempel di laporan'], l: [], p: [] },
     { v: '2.9', t: '29 Nov 2026', b: [], l: ['Rekap Evaluasi Level 3 kini per peserta (Unit, Judul Pembelajaran, Angkatan, Nama Peserta, Skor Evaluasi, Tanggal Evaluasi); skor = rata-rata semua peserta'], p: [] },
     { v: '2.8', t: '27 Nov 2026', b: ['Action Step tiap indikator Konman diambil otomatis dari kolom Action Step sheet Konman (PPT Trajectory & Laporan bulanan)'], l: ['Grafik PPT Trajectory hanya menampilkan bulan sampai periode laporan (bulan sesudahnya dikosongkan)'], p: [] },
     { v: '2.7', t: '26 Nov 2026', b: ['Notulen terbuka sebagai jendela terpisah di atas dashboard: bisa digeser, diubah ukuran, diperkecil, atau diperbesar', 'Notulen Final yang diubah lagi diberi penanda "Diubah setelah Final" di Riwayat', 'Pencarian Kalender Pembelajaran jadi tombol kaca pembesar; kolom melebar ke kanan di tempat saat diklik'], l: ['Capaian Kinerja tampil dengan 2 angka di belakang koma (kartu, grafik, rincian, unduhan)', 'Baris judul semua tabel berwarna padat sehingga tidak tumpang tindih saat digulir', 'Mode terang: kartu sorotan ikut terang dengan tepi biru yang tegas, tetap jelas di proyektor (mode gelap tetap biru tua)'],
