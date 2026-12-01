@@ -6,7 +6,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   var L = { jenis: 'konman', ttd: ['mgr'] };
-  var TEMA = { konman: { ac: '0B3B6F', ac2: 'F5C400', soft: 'EAF1F8', ac3: '1572B6', nama: 'Kontrak Manajemen', judul: 'Laporan Kontrak Manajemen' }, risiko: { ac: '7B1E3A', ac2: 'E8B04B', soft: 'F7ECEF', ac3: 'B23A5A', nama: 'Pemantauan Risiko', judul: 'Laporan Pemantauan Risiko' } };
+  var TEMA = { konman: { ac: '0B3B6F', ac2: 'F5C400', soft: 'EAF1F8', ac3: '1572B6', nama: 'Kontrak Manajemen', judul: 'Laporan Kontrak Manajemen' }, risiko: { ac: '7B1E3A', ac2: 'E8B04B', soft: 'F7ECEF', ac3: 'B23A5A', nama: 'Pemantauan Risiko', judul: 'Laporan Pemantauan Risiko' },
+    instruktur: { ac: '0F5E5A', ac2: 'F5C400', soft: 'E6F4F1', ac3: '1E9C8A', nama: 'Kinerja Instruktur', judul: 'Laporan Kinerja Instruktur' } };
   var LV = ['Rendah', 'Moderat', 'Tinggi', 'Sangat Tinggi', 'Ekstrem'], LV_BG = ['8FD19E', 'B5EBEE', 'F5D66B', 'F4A259', 'E5625E'], LV_FG = ['18233F', '18233F', '18233F', '18233F', 'FFFFFF'];
   var KM = { 'SANGAT KECIL': 1, 'KECIL': 2, 'SEDANG': 3, 'BESAR': 4, 'SANGAT BESAR': 5 }, DM = { 'TIDAK SIGNIFIKAN': 1, 'MINOR': 2, 'MEDIUM': 3, 'SIGNIFIKAN': 4, 'SANGAT SIGNIFIKAN': 5 };
   var KM_N = ['Sangat Kecil', 'Kecil', 'Sedang', 'Besar', 'Sangat Besar'], DM_N = ['Tidak Signifikan', 'Minor', 'Medium', 'Signifikan', 'Sangat Signifikan'];
@@ -49,7 +50,7 @@
   /* grafik batang SVG sederhana (dikonversi ke PNG saat diunduh ke Word) */
   function svgBatang(label, seri, garis, o) {
     o = o || {}; var W = o.w || 640, H = o.h || 210, pl = 34, pr = 8, pt = 16, pb = 26, iw = W - pl - pr, ih = H - pt - pb;
-    var maks = 0; seri.forEach(function (s) { s.v.forEach(function (v) { if (v !== null && v > maks) maks = v; }); }); if (garis && garis > maks) maks = garis; maks = maks * 1.15 || 1;
+    var maks = 0; seri.forEach(function (s) { s.v.forEach(function (v) { if (v !== null && v > maks) maks = v; }); }); if (garis && garis > maks) maks = garis; maks = o.maks || maks * 1.15 || 1;
     var bw = iw / label.length, n = seri.length, g = '';
     for (var i = 0; i <= 4; i++) { var y = pt + ih - ih * i / 4; g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y + '" y2="' + y + '" stroke="#E3E6EE" stroke-width="1"/><text x="' + (pl - 4) + '" y="' + (y + 3) + '" font-size="9" text-anchor="end" fill="#7C8399">' + D.fmt(maks * i / 4, maks < 10 ? 1 : 0) + '</text>'; }
     label.forEach(function (lb, i) {
@@ -80,9 +81,9 @@
   }
   /* banner ilustrasi bergaya materi PLN (langit biru, sapuan diagonal, aksen kuning, menara transmisi) */
   function banner(jenis, judul, sub) {
-    var R = jenis === 'risiko', T = TEMA[jenis], W = 794, H = 172, F = 'Inter, \'Segoe UI\', Arial, sans-serif';
-    var bg = R ? ['#EAF4FB', '#F7DCE2'] : ['#E4F4FC', '#A7DCF3'], p1 = '#' + T.ac, p2 = '#' + T.ac3;
-    var ikonJudul = R ? '<path d="M43 41l13 5v9c0 8-6 13-13 15-7-2-13-7-13-15v-9z" fill="none" stroke="' + p1 + '" stroke-width="2.6" stroke-linejoin="round"/><path d="M43 49v8" stroke="' + p1 + '" stroke-width="2.8" stroke-linecap="round"/><circle cx="43" cy="62" r="1.7" fill="' + p1 + '"/>'
+    var R = jenis === 'risiko', I = jenis === 'instruktur', T = TEMA[jenis], W = 794, H = 172, F = 'Inter, \'Segoe UI\', Arial, sans-serif';
+    var bg = R ? ['#EAF4FB', '#F7DCE2'] : I ? ['#E6F6F2', '#AEDFD2'] : ['#E4F4FC', '#A7DCF3'], p1 = '#' + T.ac, p2 = '#' + T.ac3;
+    var ikonJudul = I ? '<circle cx="43" cy="47" r="6" fill="none" stroke="' + p1 + '" stroke-width="2.6"/><path d="M31 70c1-8 6-12 12-12s11 4 12 12" fill="none" stroke="' + p1 + '" stroke-width="2.6" stroke-linecap="round"/><path d="M52 40l3-3 2 2" fill="none" stroke="' + p1 + '" stroke-width="2" stroke-linecap="round"/>' : R ? '<path d="M43 41l13 5v9c0 8-6 13-13 15-7-2-13-7-13-15v-9z" fill="none" stroke="' + p1 + '" stroke-width="2.6" stroke-linejoin="round"/><path d="M43 49v8" stroke="' + p1 + '" stroke-width="2.8" stroke-linecap="round"/><circle cx="43" cy="62" r="1.7" fill="' + p1 + '"/>'
       : '<rect x="33" y="41" width="20" height="27" rx="3" fill="none" stroke="' + p1 + '" stroke-width="2.6"/><rect x="38" y="38" width="10" height="6" rx="2" fill="' + p1 + '"/><path d="M37 55l4 4 7-8" fill="none" stroke="' + p1 + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
     var gedung = [[440, 46], [458, 70], [472, 34], [490, 58], [506, 80], [520, 44], [536, 66], [552, 52], [566, 74]].map(function (g) { return '<rect x="' + g[0] + '" y="' + (140 - g[1]) + '" width="13" height="' + g[1] + '" fill="#7FC1E3" opacity=".55"/>'; }).join('');
     var menara = function (x, s) {   // menara transmisi garis
@@ -92,7 +93,12 @@
       for (var f = 0.1; f < 0.95; f += 0.15) { var y1 = t + 112 * s * f, y2 = t + 112 * s * (f + 0.15), a1 = 4 * s + (w - 4 * s) * f, a2 = 4 * s + (w - 4 * s) * Math.min(1, f + 0.15); o += L(x - a1, y1, x + a2, y2) + L(x + a1, y1, x - a2, y2); }
       return '<g stroke="#0F4C81" stroke-width="' + (1.4 * s).toFixed(2) + '" opacity=".85">' + o + '</g>';
     };
-    var kartu = R
+    var kartu = I
+      ? '<rect x="498" y="32" width="72" height="46" rx="5" fill="#fff" stroke="' + p1 + '" stroke-width="2"/><path d="M534 78v10M522 92h24" stroke="' + p1 + '" stroke-width="2.4" stroke-linecap="round"/>' +
+        [[506, 16], [520, 26], [534, 20], [548, 32]].map(function (b) { return '<rect x="' + b[0] + '" y="' + (72 - b[1]) + '" width="9" height="' + b[1] + '" rx="2" fill="' + p2 + '"/>'; }).join('') +
+        [0, 1, 2, 3, 4].map(function (k) { return '<path d="M' + (580 + k * 11) + ' 44l2.4 5 5.4.7-4 3.7 1 5.3-4.8-2.6-4.8 2.6 1-5.3-4-3.7 5.4-.7z" fill="' + (k < 4 ? '#F5C400' : '#F5C400') + '" opacity="' + (k < 4 ? 1 : 0.45) + '"/>'; }).join('') +
+        '<circle cx="598" cy="80" r="11" fill="' + p1 + '"/><path d="M593 80l4 4 6-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+      : R
       ? '<path d="M520 40l20 8v14c0 13-9 21-20 24-11-3-20-11-20-24V48z" fill="' + p1 + '"/><path d="M520 52v12" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="520" cy="72" r="2.6" fill="#fff"/>' +
         [0, 1, 2].map(function (r) { return [0, 1, 2].map(function (c) { var w = ['#8FD19E', '#F5D66B', '#E5625E', '#B5EBEE', '#F5D66B', '#F4A259', '#8FD19E', '#B5EBEE', '#F5D66B'][r * 3 + c]; return '<rect x="' + (556 + c * 13) + '" y="' + (44 + r * 13) + '" width="11" height="11" rx="2" fill="' + w + '"/>'; }).join(''); }).join('') +
         '<circle cx="586" cy="92" r="11" fill="#F5C400"/><path d="M581 92l4 4 6-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
@@ -117,6 +123,133 @@
       '<rect x="8" y="98" width="' + Math.max(240, 58 + sub.length * 6.9) + '" height="30" rx="15" fill="#fff" opacity=".94"/><rect x="19" y="105" width="15" height="14" rx="3" fill="none" stroke="' + p1 + '" stroke-width="1.7"/><line x1="19" y1="110" x2="34" y2="110" stroke="' + p1 + '" stroke-width="1.7"/>' +
       '<text x="42" y="118" font-size="12.5" font-weight="600" fill="' + p1 + '">' + esc(sub) + '</text></g>' +
       '<path d="M0 ' + (H - 6) + 'h360l-6 6H0z" fill="#F5C400"/><path d="M360 ' + (H - 6) + 'h' + (W - 360) + 'v6H354z" fill="' + p2 + '" opacity=".75"/></svg>';
+  }
+
+
+  /* ======================= LAPORAN KINERJA INSTRUKTUR ======================= */
+  /* Untuk instruktur sendiri: rekap 12 bulan terakhir s.d. bulan terpilih, dari tab Data - Instruktur EL1.
+     Komentar peserta dirangkum: komentar serupa digabung & dihitung, 5 komentar positif terbanyak, 1–2 masukan membangun. */
+  var ASPEK_INS = { ENG: 'Keterlibatan peserta (Engagement)', REL: 'Relevansi materi (Relevance)', SAT: 'Kepuasan peserta (Satisfaction)', RAT: 'Penilaian umum (Rating)' };
+  function rentang() {
+    var S = A().S, y = S.tahun, m = S.bulan, ay = m === 12 ? y : y - 1, am = m === 12 ? 1 : m + 1;
+    var dari = ay + '-' + ('0' + am).slice(-2) + '-01', akhir = new Date(y, m, 0), sampai = y + '-' + ('0' + m).slice(-2) + '-' + ('0' + akhir.getDate()).slice(-2);
+    return { dari: dari, sampai: sampai, teks: BLN[am - 1].slice(0, 3) + ' ' + ay + ' – ' + BLN[m - 1].slice(0, 3) + ' ' + y };
+  }
+  function insData() {
+    var E = (A().S.data && A().S.data.eval && A().S.data.eval.instruktur) || null, R = rentang();
+    if (!E || !E.butir) return { list: [], E: null };
+    var nb = E.butir.length, ins = (E.instruktur || []).map(function (x, i) { return { i: i, nama: x[0], tipe: x[1], nip: x[2] || '', unit: x[3] || '', s: 0, c: 0, bs: [], bc: [], pel: [], kom: [], dur: 0 }; });
+    ins.forEach(function (o) { for (var k = 0; k < nb; k++) { o.bs.push(0); o.bc.push(0); } });
+    (E.pel || []).forEach(function (p) {
+      var o = ins[p[0]]; if (!o || p[1] < R.dari || p[1] > R.sampai) return;
+      var s = 0, c = 0; for (var k = 0; k < nb; k++) { o.bs[k] += p[5][k] || 0; o.bc[k] += p[6][k] || 0; s += p[5][k] || 0; c += p[6][k] || 0; }
+      o.s += s; o.c += c; o.dur += p[7] || 0; (p[8] || []).forEach(function (t) { o.kom.push(t); });
+      o.pel.push({ tg: p[1], judul: p[2], angkatan: p[3], nilai: c ? s / c : null });
+    });
+    var list = ins.filter(function (o) { return o.pel.length && !/^system$/i.test(o.nip); }).map(function (o) { o.nilai = o.c ? o.s / o.c : null; return o; });
+    list.sort(function (a, b) { return a.nama.localeCompare(b.nama); });
+    return { list: list, E: E };
+  }
+  function pilihInstruktur() {
+    var d = insData(), L2 = d.list;
+    if (!L2.length) return '';
+    if (!L2.some(function (x) { return String(x.i) === String(L.ins); })) L.ins = String(L2[0].i);
+    return '<label class="lb-ins">Instruktur <select class="inp" data-lbins aria-label="Pilih instruktur">' + L2.map(function (x) { return '<option value="' + x.i + '"' + (String(x.i) === String(L.ins) ? ' selected' : '') + '>' + esc(x.nama) + ' (' + x.pel.length + ' kelas)</option>'; }).join('') + '</select></label>';
+  }
+  /* rangkum komentar: gabung yang serupa, pisahkan positif & masukan */
+  var NEG_INS = /\b(kurang|perlu|sebaiknya|seharusnya|terlalu|lambat|kecepatan|kendala|gangguan|monoton|membosankan|bosan|bingung|sulit|susah|ditambah|ditingkatkan|tambahkan|perbanyak|harap|mohon|saran|tidak (jelas|terdengar|sesuai|kondusif|fokus|tepat|on ?time|tepat waktu))\b/i;
+  var TEMA_MASUKAN = [
+    [/waktu|durasi|jam|singkat|molor|terlambat|tepat waktu|on ?time/i, 'Pengaturan waktu penyampaian materi dapat lebih disesuaikan agar peserta dapat mengikuti seluruh materi dengan nyaman.'],
+    [/suara|mic|mikrofon|terdengar|volume|audio|sinyal|jaringan|koneksi/i, 'Kejelasan suara dan kesiapan perangkat (mikrofon/koneksi) dapat ditingkatkan agar penyampaian lebih jelas.'],
+    [/praktik|praktek|simulasi|lapangan|hands.?on/i, 'Porsi praktik atau simulasi dapat ditambah agar peserta lebih mudah menerapkan materi.'],
+    [/contoh|kasus|studi|ilustrasi/i, 'Penambahan contoh kasus nyata di unit akan membantu peserta memahami penerapan materi.'],
+    [/materi|modul|slide|bahan|ppt|handout/i, 'Bahan ajar dapat diperbarui dan dibagikan lebih awal agar peserta dapat mempersiapkan diri.'],
+    [/interaktif|diskusi|tanya|monoton|bosan|membosankan|ice ?breaking|games?/i, 'Metode penyampaian dapat dibuat lebih interaktif, misalnya dengan diskusi atau tanya jawab yang lebih banyak.'],
+    [/cepat|lambat|tempo|terburu/i, 'Tempo penyampaian dapat disesuaikan dengan kemampuan peserta agar materi lebih mudah diikuti.']
+  ];
+  function negatif(t) { return NEG_INS.test(String(t).replace(/\b(tidak|tdk|gak|nggak|tanpa)\s+(membosankan|bosan|monoton|sulit|susah|bingung|kurang \w+|terlalu \w+|ada (kendala|masalah|kekurangan))/gi, '')); }
+  function normKom(t) { return String(t).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function kalimat(t) { t = String(t).trim().replace(/\s+/g, ' '); t = t.charAt(0).toUpperCase() + t.slice(1); return /[.!?…]$/.test(t) ? t : t + '.'; }
+  function rapikanKom(t) {   // buang pengulangan kalimat yang sama ("A. A.") dan potong di batas kalimat
+    t = String(t).replace(/\s+/g, ' ').trim(); var h = Math.floor(t.length / 2);
+    for (var i = h - 3; i <= h + 3; i++) { var a = t.slice(0, i).trim(), b = t.slice(i).trim(); if (a.length > 15 && normKom(a) === normKom(b)) { t = a; break; } }
+    if (t.length > 160) { var c = t.slice(0, 160), j = Math.max(c.lastIndexOf('. '), c.lastIndexOf(', ')); t = (j > 60 ? c.slice(0, j) : c.replace(/\s+\S*$/, '')) + '…'; }
+    return t;
+  }
+  function rangkumKom(kom) {
+    var g = {}, urut = [];
+    kom.forEach(function (t0) { var t = rapikanKom(t0), k = normKom(t); if (k.split(' ').length < 2) return; if (!g[k]) { g[k] = { t: t, n: 0 }; urut.push(k); } g[k].n++; });
+    var semua = urut.map(function (k) { return g[k]; }), pos = semua.filter(function (x) { return !negatif(x.t) && (x.t.split(' ').length >= 4 || x.n >= 3); }), neg = semua.filter(function (x) { return negatif(x.t); });
+    var nilaiPanjang = function (x) { var L = x.t.length; return L < 20 ? 0 : L <= 140 ? 2 : 1; };
+    var urutkan = function (a, b) { return b.n - a.n || nilaiPanjang(b) - nilaiPanjang(a) || a.t.length - b.t.length; };
+    pos.sort(urutkan); neg.sort(urutkan);
+    var masukan = [], dipakai = {};
+    neg.forEach(function (x) {
+      if (masukan.length >= 2) return;
+      var tm = TEMA_MASUKAN.filter(function (m) { return m[0].test(x.t); })[0], kunci = tm ? tm[1] : x.t;
+      if (dipakai[kunci]) { dipakai[kunci].n += x.n; return; }
+      dipakai[kunci] = { saran: tm ? tm[1] : 'Masukan peserta: ' + kalimat(x.t), asal: x.t, n: x.n }; masukan.push(dipakai[kunci]);
+    });
+    return { pos: pos.slice(0, 5), masukan: masukan, total: kom.length };
+  }
+  function laporanInstruktur() {
+    var d = insData(), R = rentang(), T = TEMA.instruktur;
+    if (!d.E) return '<section class="lb-pg"><p>' + kuning('Data penilaian instruktur belum terbaca. Pastikan tab Data - Instruktur EL1 terisi dan Apps Script versi terbaru.') + '</p></section>';
+    var o = d.list.filter(function (x) { return String(x.i) === String(L.ins); })[0] || d.list[0];
+    if (!o) return '<section class="lb-pg"><p>' + kuning('Belum ada penilaian instruktur pada periode ' + R.teks + '.') + '</p></section>';
+    L.ins = String(o.i);
+    // pembanding: rata-rata seluruh instruktur & peringkat
+    var S0 = 0, C0 = 0; d.list.forEach(function (x) { S0 += x.s; C0 += x.c; }); var rata = C0 ? S0 / C0 : null;
+    var urut = d.list.filter(function (x) { return x.nilai !== null; }).sort(function (a, b) { return b.nilai - a.nilai; }), rank = urut.indexOf(o) + 1;
+    var persen = urut.length > 1 ? Math.round((1 - (rank - 1) / (urut.length - 1)) * 100) : 100;
+    // per aspek (Ins-Eng-…, Ins-Rel-…)
+    var asp = {}, aspAll = {}, ordA = [];
+    d.E.butir.forEach(function (b, k) {
+      var kode = (String(b).split(/[-\s]+/)[1] || '').toUpperCase(); if (!/^INS/i.test(b) || !ASPEK_INS[kode]) return;
+      if (!asp[kode]) { asp[kode] = [0, 0]; aspAll[kode] = [0, 0]; ordA.push(kode); }
+      asp[kode][0] += o.bs[k]; asp[kode][1] += o.bc[k];
+      d.list.forEach(function (x) { aspAll[kode][0] += x.bs[k]; aspAll[kode][1] += x.bc[k]; });
+    });
+    var nA = function (a) { return a && a[1] ? a[0] / a[1] : null; };
+    var predikat = function (v) { return v === null ? '–' : v >= 4.5 ? 'Sangat Baik' : v >= 4 ? 'Baik' : v >= 3 ? 'Cukup' : 'Perlu Peningkatan'; };
+    var aspL = ordA.map(function (k) { return { k: k, nama: ASPEK_INS[k], v: nA(asp[k]), r: nA(aspAll[k]) }; });
+    var kuat = aspL.filter(function (x) { return x.v !== null; }).sort(function (a, b) { return b.v - a.v; });
+    // tren bulanan
+    var bl = [], cur = R.dari.slice(0, 7);
+    for (var i = 0; i < 12; i++) { bl.push(cur); var yy = +cur.slice(0, 4), mm = +cur.slice(5, 7) + 1; if (mm > 12) { mm = 1; yy++; } cur = yy + '-' + ('0' + mm).slice(-2); }
+    var tv = bl.map(function (b) { var s = 0, c = 0; o.pel.forEach(function (p) { if (p.tg.slice(0, 7) === b && p.nilai !== null) { s += p.nilai; c++; } }); return c ? s / c : null; });
+    var jam = o.dur / 60, K = rangkumKom(o.kom);
+    var h = '<section class="lb-pg">' + banner('instruktur', T.judul, 'Periode ' + R.teks + ' · UPDL Semarang') +
+      tabel([th('Nama instruktur', 34), th('NIP', 16), th('Tipe instruktur', 28), th('Unit induk', 22)], ['<tr>' + td('<b>' + esc(o.nama) + '</b>') + td(esc(o.nip || '–')) + td(esc(o.tipe || '–')) + td(esc(o.unit || '–')) + '</tr>'], 'lb-kecil') +
+      tabel([th('Nilai rata-rata (skala 5)', 25), th('Predikat', 19), th('Kelas diajar', 18), th('Jam mengajar*', 18), th('Posisi', 20)],
+        ['<tr>' + td('<b>' + D.fmt(o.nilai, 2) + '</b>', { bg: T.soft, cls: 'c' }) + td('<b>' + predikat(o.nilai) + '</b>', { cls: 'c' }) + td('<b>' + o.pel.length + '</b>', { cls: 'c' }) + td('<b>' + (jam ? D.fmt(jam, 0) : '–') + '</b>', { cls: 'c' }) + td('<b>' + (rank ? 'Top ' + Math.max(1, 100 - persen + 1) + '%' : '–') + '</b><br><small>' + rank + ' dari ' + urut.length + ' instruktur</small>', { cls: 'c' }) + '</tr>'], 'lb-kartu') +
+      '<h2>1. Ringkasan</h2><p data-align="just">Selama periode ' + esc(R.teks) + ', ' + esc(judulOrang(o.nama)) + ' mengajar di <b>' + o.pel.length + ' kelas</b> dengan nilai rata-rata penilaian peserta <b>' + D.fmt(o.nilai, 2) + '</b> dari skala 5 (' + predikat(o.nilai).toLowerCase() + '), ' +
+        (rata !== null ? (o.nilai >= rata ? '<b>' + D.fmt(o.nilai - rata, 2) + ' poin di atas</b>' : '<b>' + D.fmt(rata - o.nilai, 2) + ' poin di bawah</b>') + ' rata-rata seluruh instruktur UPDL Semarang (' + D.fmt(rata, 2) + ')' : '') + '.' +
+        (kuat.length > 1 ? ' Aspek terkuat adalah <b>' + esc(kuat[0].nama.split(' (')[0].toLowerCase()) + '</b> (' + D.fmt(kuat[0].v, 2) + '), sedangkan aspek yang paling dapat dikembangkan adalah <b>' + esc(kuat[kuat.length - 1].nama.split(' (')[0].toLowerCase()) + '</b> (' + D.fmt(kuat[kuat.length - 1].v, 2) + ').' : '') + '</p>' +
+      '<h2>2. Nilai per Aspek</h2>' + tabel([th('Aspek penilaian', 46), th('Nilai Anda', 18), th('Rata-rata seluruh instruktur', 22), th('Selisih', 14)], aspL.map(function (x) {
+        var sl = x.v !== null && x.r !== null ? x.v - x.r : null;
+        return '<tr>' + td(esc(x.nama)) + td('<b>' + D.fmt(x.v, 2) + '</b>', { cls: 'c' }) + td(D.fmt(x.r, 2), { cls: 'c' }) + td(sl === null ? '–' : (sl >= 0 ? '+' : '−') + D.fmt(Math.abs(sl), 2), { cls: 'c', fg: sl === null ? undefined : sl >= 0 ? '1F8A4C' : 'C53030' }) + '</tr>';
+      }), 'lb-kecil') +
+      '<h3>Tren nilai per bulan</h3>' + svgBatang(bl.map(function (b) { return BLN[+b.slice(5, 7) - 1].slice(0, 3); }), [{ nama: 'Nilai', warna: T.ac3, v: tv, label: true, des: 2 }], null, { h: 170, maks: 5 }) +
+      '<p class="lb-cap">Rata-rata nilai kelas yang selesai pada bulan tersebut. Bulan tanpa batang berarti tidak ada kelas yang dinilai.</p>' +
+      '<h2>3. Apa Kata Peserta</h2>' + (K.pos.length || K.masukan.length ? '<p class="lb-cap">Dirangkum dari ' + K.total + ' komentar peserta. Komentar yang serupa digabung; isian kosong atau terlalu singkat tidak dihitung. Komentar dapat disunting atau dihapus sebelum diunduh.</p>' : '') +
+      (K.pos.length ? '<h3>Hal yang paling diapresiasi peserta</h3><ol>' + K.pos.map(function (x) { return '<li>' + esc(kalimat(x.t)) + (x.n > 1 ? ' <small>(disebut ' + x.n + ' kali)</small>' : '') + '</li>'; }).join('') + '</ol>' : '<p>' + kuning('belum ada komentar peserta yang dapat dirangkum pada periode ini') + '</p>') +
+      (K.masukan.length ? '<h3>Masukan untuk pengembangan</h3><ul>' + K.masukan.map(function (x) { return '<li>' + esc(x.saran) + ' <small>(dari ' + x.n + ' komentar, mis. “' + esc(potong(x.asal, 90)) + '”)</small></li>'; }).join('') + '</ul>' : '<p data-align="just">Tidak ada masukan negatif yang menonjol dari peserta pada periode ini.</p>') +
+      '</section>' +
+      '<section class="lb-pg"><h2>4. Daftar Kelas yang Diajar</h2>' + tabel([th('No', 6), th('Tanggal selesai', 16), th('Judul pembelajaran', 54), th('Angkatan', 10), th('Nilai', 14)], o.pel.slice().sort(function (a, b) { return a.tg < b.tg ? -1 : 1; }).map(function (p, n) {
+        return '<tr>' + td(n + 1, { cls: 'c' }) + td(esc(+p.tg.slice(8, 10) + ' ' + BLN[+p.tg.slice(5, 7) - 1].slice(0, 3) + ' ' + p.tg.slice(0, 4))) + td(esc(p.judul)) + td(esc(p.angkatan || '–'), { cls: 'c' }) + td('<b>' + D.fmt(p.nilai, 2) + '</b>', { cls: 'c' }) + '</tr>';
+      }), 'lb-kecil') +
+      '<p class="lb-cap">* Jam mengajar dari kolom Durasi Mengajar (menit) dibagi 60. Nilai = rata-rata butir penilaian instruktur (Engagement, Relevance, Satisfaction, Rating) dari Evaluasi Level 1, skala 1–5. Sumber: Data - Instruktur EL1, Dashboard Kinerja UPDL Semarang.</p>' +
+      ttdIns() + '</section>';
+    return h;
+  }
+  function judulOrang(t) { return String(t || '').toLowerCase().replace(/(^|[\s.'-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+  function ttdIns() {
+    var P = window.DashLap && window.DashLap.penandatangan('tl'), O = A().S.data && A().S.data.org;
+    var jab = 'TL Evaluasi dan Pengendalian Mutu Kinerja', r = O ? (O.pegawai || []).filter(function (x) { return /^TL EVALUASI DAN PENGENDALIAN MUTU/i.test(String(x[1] || '')); })[0] : null;
+    if (r && r[1]) jab = judulOrang(r[1]).replace(/^Tl\b/, 'TL').replace(/\bDan\b/g, 'dan');
+    var nama = P && P.nama, nip = P && P.nip;
+    return '<table class="lb-ttd" data-tanpa-garis="1"><tbody><tr><td data-w="50">&nbsp;</td><td data-w="50"><p data-align="center">Semarang, ' + esc(tglHariIni()) + '</p><p data-align="center">Mengetahui,</p><p data-align="center"><b>' + esc(jab) + '</b></p><p class="lb-ruang">&nbsp;</p><p data-align="center"><b><u>' + (nama ? esc(nama) : kuning('nama')) + '</u></b></p>' + (nip ? '<p data-align="center"><small>NIP ' + esc(nip) + '</small></p>' : '') + '</td></tr></tbody></table>';
   }
 
   /* ======================= LAPORAN KONTRAK MANAJEMEN ======================= */
@@ -301,7 +434,7 @@
       w.addEventListener('click', klik); w.addEventListener('input', function (e) {
         var ul = w.querySelector('[data-lba="ulang"]'); if (ul && e.target.closest && e.target.closest('.lb-doc')) ul.disabled = false; var k = e.target.closest && e.target.closest('.kuning'); if (k) k.classList.toggle('terisi', teks(k.innerHTML) && teks(k.innerHTML) !== '[' + k.getAttribute('data-ph') + ']');
       });
-      w.addEventListener('change', function (e) { if (e.target.matches('[data-lbttd]')) { L.ttd = Array.prototype.filter.call(w.querySelectorAll('[data-lbttd]'), function (x) { return x.checked; }).map(function (x) { return x.value; }); susun(true); } });
+      w.addEventListener('change', function (e) { if (e.target.matches('[data-lbins]')) { L.ins = e.target.value; return susun(); } if (e.target.matches('[data-lbttd]')) { L.ttd = Array.prototype.filter.call(w.querySelectorAll('[data-lbttd]'), function (x) { return x.checked; }).map(function (x) { return x.value; }); susun(true); } });
     }
     if (w.hidden) { try { history.pushState({ updlLap: 1 }, ''); } catch (e) { /* abaikan */ } }
     w.hidden = false; document.body.classList.add('lb-buka'); susun();
@@ -317,14 +450,15 @@
     var w = $('lbWrap'), p = per(), T = TEMA[L.jenis];
     if (hanyaTtd && w.querySelector('.lb-ttd')) { Array.prototype.forEach.call(w.querySelectorAll('.lb-ttd'), function (t) { t.outerHTML = ttd() || '<p></p>'; }); return; }
     var isi = '';
-    try { isi = L.jenis === 'konman' ? laporanKonman() : laporanRisiko(); } catch (e) { isi = '<section class="lb-pg"><p>Laporan gagal disusun: ' + esc(e.message) + '</p></section>'; }
+    try { isi = L.jenis === 'konman' ? laporanKonman() : L.jenis === 'instruktur' ? laporanInstruktur() : laporanRisiko(); } catch (e) { isi = '<section class="lb-pg"><p>Laporan gagal disusun: ' + esc(e.message) + '</p></section>'; }
     var cek = function (k, t) { return '<label><input type="checkbox" data-lbttd value="' + k + '"' + (L.ttd.indexOf(k) >= 0 ? ' checked' : '') + '> ' + t + '</label>'; };
-    w.innerHTML = '<div class="lb-bar"><button type="button" class="btn lb-kembali" data-lba="tutup">← Kembali ke dashboard</button><div class="seg" role="group" aria-label="Jenis laporan"><button type="button" data-lbj="konman" aria-pressed="' + (L.jenis === 'konman') + '">Kontrak Manajemen</button><button type="button" data-lbj="risiko" aria-pressed="' + (L.jenis === 'risiko') + '">Manajemen Risiko</button></div>' +
+    w.innerHTML = '<div class="lb-bar"><button type="button" class="btn lb-kembali" data-lba="tutup">← Kembali ke dashboard</button><div class="seg" role="group" aria-label="Jenis laporan"><button type="button" data-lbj="konman" aria-pressed="' + (L.jenis === 'konman') + '">Kontrak Manajemen</button><button type="button" data-lbj="risiko" aria-pressed="' + (L.jenis === 'risiko') + '">Manajemen Risiko</button><button type="button" data-lbj="instruktur" aria-pressed="' + (L.jenis === 'instruktur') + '">Kinerja Instruktur</button></div>' +
+      (L.jenis === 'instruktur' ? pilihInstruktur() : '') +
       '<div class="lb-info"><b>' + esc(p.nama) + '</b> · Klik teks untuk menyunting. Bagian <mark>kuning</mark> perlu diisi; latar kuning hilang setelah diisi.</div>' +
-      '<div class="lb-ttdpil">Tanda tangan: ' + cek('tl', 'TL EPMK') + cek('asman', 'Asman') + cek('mgr', 'Manajer') + '</div>' +
+      (L.jenis === 'instruktur' ? '' : '<div class="lb-ttdpil">Tanda tangan: ' + cek('tl', 'TL EPMK') + cek('asman', 'Asman') + cek('mgr', 'Manajer') + '</div>') +
       '<div class="lb-aksi"><button type="button" class="btn" data-lba="ulang" disabled title="Buang semua suntingan Anda dan kembalikan teks laporan seperti semula dari data">Kembalikan teks awal</button>' +
         '<div class="lb-unduh"><button type="button" class="btn primary" data-lbu aria-expanded="false" aria-haspopup="true">Unduh ▾</button><div class="lb-menu" role="menu" hidden>' +
-        '<button type="button" role="menuitem" data-lba="word"><b>Word</b><small>Dokumen laporan, masih bisa disunting</small></button>' +
+        (L.jenis === 'instruktur' ? '' : '<button type="button" role="menuitem" data-lba="word"><b>Word</b><small>Dokumen laporan, masih bisa disunting</small></button>') +
         '<button type="button" role="menuitem" data-lba="pdf"><b>PDF</b><small>Laporan siap cetak / kirim</small></button>' +
         (L.jenis === 'konman' ? '<button type="button" role="menuitem" data-lba="traj"><b>PowerPoint · Trajectory</b><small>Slide tren bulanan tiap indikator Konman</small></button><button type="button" role="menuitem" data-lba="pd"><b>PowerPoint · Performance Dialog</b><small>Slide bahan rapat kinerja bulanan</small></button>' : '') + '</div></div>' + '</div></div>' +
       '<div class="lb-scroll"><article class="lb-doc" data-tema="' + L.jenis + '" style="--lb-ac:#' + T.ac + ';--lb-ac3:#' + T.ac3 + ';--lb-ac2:#' + T.ac2 + ';--lb-soft:#' + T.soft + '" contenteditable="true" spellcheck="false">' + isi + '</article></div>';
@@ -361,7 +495,7 @@
       window.DashPpt.unduh(x, doc).catch(function (er) { A().toast('PPT gagal dibuat: ' + er.message, 7000); }).then(function () { b.disabled = false; b.textContent = 'Unduh PPT'; });
     });
   }
-  function namaFile(ext) { var p = per(); return 'Laporan ' + TEMA[L.jenis].nama + ' ' + p.nama + ' - UPDL Semarang.' + ext; }
+  function namaFile(ext) { var p = per(); if (L.jenis === 'instruktur') { var o = insData().list.filter(function (x) { return String(x.i) === String(L.ins); })[0]; return 'Laporan Kinerja Instruktur ' + (o ? o.nama + ' ' : '') + rentang().teks + '.' + ext; } return 'Laporan ' + TEMA[L.jenis].nama + ' ' + p.nama + ' - UPDL Semarang.' + ext; }
 
   /* ---------- PDF: cetak isi pratinjau lewat iframe (A4, halaman risk register lanskap) ---------- */
   function cssLaporan() { var s = document.getElementById('lbCssCetak'); return s ? s.textContent : ''; }

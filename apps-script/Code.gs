@@ -28,7 +28,7 @@
  * ==========================================================================
  */
 
-var VERSI = 14;   // 14: Rekap L3 per peserta (Unit, Judul Pembelajaran, Angkatan, Nama Peserta, Skor Evaluasi, Tanggal Evaluasi); 13: penanda notulen diubah setelah Final; 12: notulensi rapat (tab Notulen & Notulen Isi)
+var VERSI = 15;   // 15: data instruktur + NIP, unit, durasi mengajar, komentar (laporan kinerja instruktur); 14: Rekap L3 per peserta (Unit, Judul Pembelajaran, Angkatan, Nama Peserta, Skor Evaluasi, Tanggal Evaluasi); 13: penanda notulen diubah setelah Final; 12: notulensi rapat (tab Notulen & Notulen Isi)
 var BULAN_ = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
 
 var TAB = {
@@ -977,21 +977,32 @@ function bacaMasterL1_(ss) {
 function aggInstruktur_(ss) {
   var t = bacaMentah_(ss, TAB.INSTRUKTUR), h = t.head;
   var cN = kol_(h, 'Nama'), cNip = kol_(h, 'NIP'), cTp = kol_(h, 'Tipe Instruktur'), cJ = kol_(h, ['Judul Diklat', 'Judul']), cA = kol_(h, 'Angkatan'), cS = kol_(h, ['Tgl Selesai', 'Tanggal Selesai']);
+  var cU = kol_(h, 'Unit Induk'), cDur = kol_(h, 'Durasi Mengajar'), cK = [];
+  h.forEach(function (x, i) { if (/^k\s*\./i.test(String(x))) cK.push(i); });   // kolom komentar K.<butir>
   if (t.rows.length && (cN < 0 || cJ < 0 || cS < 0)) throw new Error('Tab "' + TAB.INSTRUKTUR + '": kolom Nama / Judul Diklat / Tgl Selesai tidak ditemukan.');
   var B = butir_(h, ['NIP', 'Nama', 'Unit Induk', 'Tipe Instruktur', 'Tgl Mulai', 'Tgl Selesai', 'Kode Diklat', 'Judul Diklat', 'Angkatan', 'UPDL', 'Jenis Diklat', 'Jenis Peyelenggaraan', 'Jenis Penyelenggaraan', 'Durasi Mengajar'], /^k\s*\./i);
   var ins = [], idx = {}, g = {}, urut = [];
   t.rows.forEach(function (r) {
     var tg = isoTgl_(r[cS]), nm = teks_(r[cN]); if (!tg || !nm) return;
     var ki = teks_(r[cNip]) + '|' + nm.toUpperCase();
-    if (idx[ki] === undefined) { idx[ki] = ins.length; ins.push([nm, teks_(r[cTp])]); }
+    if (idx[ki] === undefined) { idx[ki] = ins.length; ins.push([nm, teks_(r[cTp]), teks_(r[cNip]), cU >= 0 ? teks_(r[cU]) : '']); }
     var key = idx[ki] + '|' + teks_(r[cJ]) + '|' + teks_(r[cA]) + '|' + tg;
-    var x = g[key]; if (!x) { x = g[key] = { i: idx[ki], tg: tg, j: teks_(r[cJ]), a: teks_(r[cA]), n: 0, s: B.map(function () { return 0; }), c: B.map(function () { return 0; }) }; urut.push(key); }
+    var x = g[key]; if (!x) { x = g[key] = { i: idx[ki], tg: tg, j: teks_(r[cJ]), a: teks_(r[cA]), n: 0, s: B.map(function () { return 0; }), c: B.map(function () { return 0; }), d: 0, k: [] }; urut.push(key); }
+    if (cDur >= 0) x.d += nilai_(r[cDur]) || 0;
+    cK.forEach(function (c) { komentarIns_(r[c]).forEach(function (t) { if (x.k.indexOf(t) < 0 && x.k.length < 30) x.k.push(t); }); });
     var ada = false;
     B.forEach(function (b, k) { var v = nilai_(r[b.i]); if (v !== null && v > 0) { x.s[k] += v; x.c[k]++; ada = true; } });
     if (ada) x.n++;
   });
   return { butir: B.map(function (b) { return b.label; }), instruktur: ins,
-    pel: urut.map(function (k) { var x = g[k]; return [x.i, x.tg, x.j, x.a, x.n, bulatkan_(x.s), x.c]; }) };
+    pel: urut.map(function (k) { var x = g[k]; return [x.i, x.tg, x.j, x.a, x.n, bulatkan_(x.s), x.c, x.d, x.k]; }) };
+}
+/* Komentar peserta untuk instruktur: dipecah per tanda #, isian kosong / basa-basi singkat dibuang */
+var KOM_BUANG_ = /^(ok+e?|oke+|baik|bagus|sesuai|sangat sesuai|sudah sesuai|cukup|mantap|puas|sangat puas|terima ?kasih|terimakasih|tks|thanks?|sangat baik|baik sekali|sudah baik|sip|good|tidak ada|tidak|nihil|none|aman|lanjutkan|semangat|terbaik|top|keren|luar biasa)[.!]*$/i;
+function komentarIns_(v) {
+  return String(v === null || v === undefined ? '' : v).split('#').map(function (t) { return t.replace(/\s+/g, ' ').trim(); }).filter(function (t) {
+    return t.length >= 8 && /[a-z]{3}/i.test(t) && !KOM_BUANG_.test(t) && !/pilih angka/i.test(t);
+  }).map(function (t) { return t.length > 220 ? t.slice(0, 217) + '…' : t; });
 }
 
 /* KSA EL2: hanya Kehadiran = Hadir dan Kelulusan = Lulus */
