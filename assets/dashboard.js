@@ -628,19 +628,24 @@
     if (!n) { $('tlBody').innerHTML = '<div class="empty">Belum ada komentar atau temuan. Tempel data di ' + sheetLink('Google Sheets', 'Perbaikan Berkelanjutan') + '.</div>'; return; }
     var seg = [['Selesai', 'good', 'Selesai + Sudah Dilaporkan'], ['Proses', 'warn', 'Proses Tindak Lanjut'], ['Belum Dimulai', 'bad', 'Belum Dimulai'], ['OFI', 'idle', 'OFI (tidak perlu tindakan)']];
     var perlu = n - c['OFI'];
-    var mx = Math.max.apply(null, Object.keys(pic).map(function (k) { return pic[k].n - pic[k]['OFI']; }).concat([1]));
+    // per PIC: hanya yang punya masukan perlu tindakan; 5 teratas + gabungan sisanya. Batang = komposisi status milik PIC itu sendiri (100%)
     var tind = function (x) { return x.n - x['OFI']; };
-    var bars = Object.keys(pic).sort(function (a, b) { return tind(pic[b]) - tind(pic[a]) || pic[b].n - pic[a].n || a.localeCompare(b); }).map(function (k) {
-      var x = pic[k];
-      return '<div class="r" title="' + esc(k + ': ' + seg.map(function (s) { return s[0] + ' ' + x[s[0]]; }).join(', ')) + '"><span>' + esc(k) + '</span><span class="t">' +
-        seg.slice(0, 3).map(function (s) { return x[s[0]] ? '<i style="width:' + (x[s[0]] / mx * 100) + '%;background:var(--' + s[1] + ')"></i>' : ''; }).join('') + '</span><span class="num">' + tind(x) + '</span></div>';
+    var urutPic = Object.keys(pic).filter(function (k) { return tind(pic[k]) > 0; }).sort(function (a, b) { return tind(pic[b]) - tind(pic[a]) || a.localeCompare(b); });
+    var TOP = 5, tampil = urutPic.slice(0, urutPic.length > TOP + 1 ? TOP : TOP + 1), sisa = urutPic.slice(tampil.length);
+    var baris = tampil.map(function (k) { return [k, pic[k]]; });
+    if (sisa.length) { var g = { 'Selesai': 0, 'Proses': 0, 'Belum Dimulai': 0, 'OFI': 0, n: 0 }; sisa.forEach(function (k) { ['Selesai', 'Proses', 'Belum Dimulai', 'OFI', 'n'].forEach(function (f) { g[f] += pic[k][f]; }); }); baris.push([sisa.length + ' PIC lainnya', g, sisa.join(', ')]); }
+    var bars = baris.map(function (b) {
+      var k = b[0], x = b[1], t = tind(x), pc = t ? Math.round(x['Selesai'] / t * 100) : 0;
+      return '<div class="tl-pic" title="' + esc((b[2] ? b[2] + ' · ' : '') + seg.slice(0, 3).map(function (s) { return s[0] + ' ' + x[s[0]]; }).join(', ')) + '"><span class="tl-pn">' + esc(k) + '</span><span class="t">' +
+        seg.slice(0, 3).map(function (s) { return x[s[0]] ? '<i style="width:' + (x[s[0]] / t * 100) + '%;background:var(--' + s[1] + ')"></i>' : ''; }).join('') + '</span><span class="num"><b>' + D.fmt(t, 0) + '</b> <small>· ' + pc + '% tuntas</small></span></div>';
     }).join('');
+    var nolPic = Object.keys(pic).length - urutPic.length;
     $('tlBody').innerHTML = '<div class="tl-top">' + donut(seg.slice(0, 3).map(function (s) { return { n: c[s[0]], c: s[1], t: s[0] }; }), perlu ? D.fmt(c['Selesai'] / perlu * 100, 0) + '%' : '–', 'tuntas') +
       '<div class="tl-sum">' + seg.map(function (s) { return '<div><b class="num ' + s[1] + '">' + c[s[0]] + '</b><span>' + s[2] + '</span></div>'; }).join('') + '</div></div>' +
       (function () { var sb = {}; R.forEach(function (r) { var k = String(r['Sumber'] || '').trim() || 'Lainnya'; sb[k] = (sb[k] || 0) + 1; }); var ks = Object.keys(sb).sort(function (a, b) { return sb[b] - sb[a]; }); return ks.length > 1 ? '<div class="tl-sumber"><span class="desc">Sumber:</span>' + ks.map(function (k) { return '<span class="tl-sb"><b class="num">' + sb[k] + '</b> ' + esc(k) + '</span>'; }).join('') + '</div>' : ''; })() +
-      '<div class="sub-h">Per PIC · masukan yang perlu tindakan</div><div class="bars">' + bars + '</div>' +
+      '<div class="sub-h">Per PIC · masukan yang perlu tindakan</div><div class="bars tl-bars">' + bars + '</div>' +
       '<div class="legend"><span><i style="background:var(--good)"></i>Selesai</span><span><i style="background:var(--warn)"></i>Proses</span><span><i style="background:var(--bad)"></i>Belum dimulai</span></div>' +
-      '<div class="note">Persen tuntas = (Selesai + Sudah Dilaporkan) ÷ ' + D.fmt(perlu, 0) + ' masukan yang perlu tindakan (selain OFI).</div>' +
+      '<div class="note">Persen tuntas = (Selesai + Sudah Dilaporkan) ÷ ' + D.fmt(perlu, 0) + ' masukan yang perlu tindakan (selain OFI). Batang tiap PIC menunjukkan komposisi status masukannya sendiri.' + (nolPic ? ' ' + nolPic + ' PIC lain hanya menerima OFI sehingga tidak ditampilkan.' : '') + '</div>' +
       '<button class="btn" style="align-self:flex-start" data-act="tl">Lihat daftar lengkap →</button>';
   }
   function openTL() {
