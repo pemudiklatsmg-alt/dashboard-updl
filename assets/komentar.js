@@ -58,6 +58,7 @@
   function masukan(t) { return t.split(' ').length >= 2 && !BUKAN.test(t) && NEG.test(t); }
   function bln(v) { var m = s(v).match(/^(\d{4})-(\d{2})/) || s(v).match(/^\d{1,2}\/(\d{1,2})\/(\d{4})/); return !m ? null : m[0].indexOf('-') > 0 ? [+m[1], +m[2]] : [+m[2], +m[1]]; }
   function dalam(v) { var S = A().S, b = bln(v); return !b || (b[0] === S.tahun && b[1] <= S.bulan); }
+  function umum(t) { return /tanpa rincian/.test(t.nama) ? (/^Lainnya/.test(t.nama) ? 2 : 1) : 0; }   // tema tanpa rincian di bawah, tanpa nomor
   function kumpul() {
     var S = A().S, o = {}, lihat = {};
     KAT.forEach(function (k) { o[k[0]] = { kom: 0, m: [] }; });
@@ -73,7 +74,7 @@
       var x = o[k[0]], th = {};
       x.m.forEach(function (m) { var hit = TEMA[k[0]].filter(function (z) { return z[1].test(m.t); }); (hit.length ? hit.map(function (z) { return z[0]; }) : ['Lainnya / tanpa rincian']).forEach(function (n) { (th[n] = th[n] || []).push(m); }); });
       x.tema = Object.keys(th).map(function (n) { return { nama: n, L: th[n], p: th[n].length / x.m.length }; })
-        .sort(function (a, b) { return (a.nama.indexOf('Lainnya') === 0) - (b.nama.indexOf('Lainnya') === 0) || b.L.length - a.L.length; });
+        .sort(function (a, b) { return umum(a) - umum(b) || b.L.length - a.L.length; });
     });
     return o;
   }
@@ -84,7 +85,7 @@
     var per = S.bulan > 1 ? 'Januari–' + A().namaBulan(S.bulan) + ' ' + S.tahun : A().namaBulan(S.bulan) + ' ' + S.tahun;
     document.getElementById('kmDesc').textContent = 'Komentar Evaluasi Level 1 ' + per + ' yang berisi masukan, dikelompokkan per tema. Klik tema untuk membaca komentarnya.';
     var seg = '<div class="seg km-seg" role="group" aria-label="Kategori komentar">' + KAT.map(function (k) { return '<button type="button" data-km="' + k[0] + '" aria-pressed="' + (k[0] === st.kat) + '">' + esc(k[1]) + ' <span class="num">' + o[k[0]].m.length + '</span></button>'; }).join('') + '</div>';
-    var top = x.tema.filter(function (t) { return t.nama.indexOf('Lainnya') !== 0; }).slice(0, 10), lain = x.tema.filter(function (t) { return t.nama.indexOf('Lainnya') === 0; });
+    var top = x.tema.filter(function (t) { return !umum(t); }).slice(0, 10), lain = x.tema.filter(umum);
     var baris = function (t, i) {
       var pc = Math.round(t.p * 100), id = st.kat + '|' + t.nama, buka = !!st.buka[id];
       return '<li class="km-r' + (i < 0 ? ' km-lain' : '') + '"><button type="button" class="km-h" data-kmt="' + esc(id) + '" aria-expanded="' + buka + '">' +
