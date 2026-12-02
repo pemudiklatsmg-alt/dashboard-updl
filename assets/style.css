@@ -3035,3 +3035,19 @@ body :is(.tbl, .etbl) > tr:first-child > th { background: var(--th-bg) !importan
 .km-isi { margin: 0 0 13px 41px; padding: 8px 13px; list-style: disc; max-height: 280px; overflow: auto; background: var(--bg-2, rgba(127,127,127,.06)); border-radius: 8px; font-size: 13px; }
 .km-isi li { margin: 5px 0 5px 13px; } .km-isi small { display: block; color: var(--ink-3); font-size: 12px; }
 @media (max-width: 600px) { .km-h { grid-template-columns: 26px minmax(0, 1fr) auto; } .km-bar { grid-column: 2 / -1; grid-row: 2; } .km-isi { margin-left: 0; } }
+
+/* Status Sertifikat ringkas */
+.se-wrap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 34px; align-items: center; margin-top: 8px; }
+.se-hero { display: grid; gap: 2px; padding-right: 34px; border-right: 1px solid var(--line); }
+.se-hero b { font-size: 34px; line-height: 1; color: var(--good); }
+.se-hero span { font-size: 14px; font-weight: 600; color: var(--ink); } .se-hero small { font-size: 12px; color: var(--ink-3); }
+.se-isi { display: grid; gap: 13px; min-width: 0; }
+.se-bar { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; background: var(--line); }
+.se-bar i { display: block; min-width: 3px; }
+.se-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px 21px; }
+.se-t { display: grid; gap: 1px; min-width: 0; }
+.se-t b { font-size: 18px; line-height: 1.2; order: -1; } .se-t b.warn { color: var(--warn); } .se-t b.bad { color: var(--bad); }
+.se-t span { font-size: 13px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.se-t span i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 1px; }
+.se-t small { font-size: 12px; color: var(--ink-3); padding-left: 14px; }
+@media (max-width: 600px) { .se-wrap { grid-template-columns: minmax(0, 1fr); gap: 13px; } .se-hero { border-right: 0; padding-right: 0; grid-template-columns: auto 1fr; column-gap: 8px; align-items: baseline; } .se-hero small { grid-column: 1 / -1; } }

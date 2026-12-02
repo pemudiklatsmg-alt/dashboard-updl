@@ -146,8 +146,14 @@
     var g3b = panel('Butir Kepuasan Tertinggi', 'Enam pertanyaan dengan nilai tertinggi s.d. ' + A.namaBulan(m) + '. Kekuatan yang perlu dipertahankan.', mendatar(top.map(baris), opsiB), keRinci('kepuasan', 'Rincian kepuasan peserta'));
     var se = A.ev('sertifikat', S.tahun, m), stN = (E.sertifikat && E.sertifikat.status) || [];
     var wst = ['good', 'info', 'good', 'info', 'idle', 'bad', 'warn'];
-    var g4 = panel('Status Sertifikat', 'Sertifikat pelatihan s.d. ' + A.namaBulan(m) + (se && se.total ? ': <b>' + D.fmt(se.terbit, 0) + '</b> dari ' + D.fmt(se.total, 0) + ' sudah terbit (Finish TTE GM).' : '.'),
-      mendatar(se ? stN.map(function (n, i) { return { l: n, v: se.cnt[i], st: wst[i] }; }).filter(function (x) { return x.v; }) : [], { fmt: function (v) { return D.fmt(v, 0); }, kosong: 'Belum ada data sertifikat.' }), keRinci('sert', 'Rincian sertifikat'));
+    // Status Sertifikat: satu batang 100% (komposisi status) + petak angka per status, ringkas selebar halaman
+    var warnaSe = function (n) { n = String(n).toLowerCase(); return /gagal/.test(n) ? 'bad' : /belum/.test(n) ? 'warn' : /finish tte gm/.test(n) ? 'good' : /draft|proses/.test(n) ? 'idle' : 'bar'; };
+    var seL = se ? stN.map(function (n, i) { return { n: n, v: se.cnt[i] || 0, c: warnaSe(n) }; }).filter(function (x) { return x.v; }) : [], seT = seL.reduce(function (t, x) { return t + x.v; }, 0);
+    var g4 = panel('Status Sertifikat', 'Sertifikat pelatihan s.d. ' + A.namaBulan(m) + '. Terbit = status Finish TTE GM.', seT ?
+      '<div class="se-wrap"><div class="se-hero"><b class="num">' + D.fmt(se.total ? se.terbit / se.total * 100 : 0, 0) + '%</b><span>sudah terbit</span><small>' + D.fmt(se.terbit, 0) + ' dari ' + D.fmt(se.total, 0) + ' sertifikat</small></div>' +
+      '<div class="se-isi"><div class="se-bar" role="img" aria-label="Komposisi status sertifikat">' + seL.map(function (x) { return '<i style="flex:' + x.v + ';background:var(--' + x.c + ')" title="' + esc(x.n + ': ' + D.fmt(x.v, 0)) + '"></i>'; }).join('') + '</div>' +
+      '<div class="se-grid">' + seL.map(function (x) { return '<div class="se-t"><span><i style="background:var(--' + x.c + ')"></i>' + esc(x.n) + '</span><b class="num' + (x.c === 'warn' || x.c === 'bad' ? ' ' + x.c : '') + '">' + D.fmt(x.v, 0) + '</b><small>' + (x.v / seT * 100 < 1 ? '&lt;1' : D.fmt(x.v / seT * 100, 0)) + '%</small></div>'; }).join('') + '</div></div></div>'
+      : '<div class="empty">Belum ada data sertifikat.</div>', keRinci('sert', 'Rincian sertifikat'));
     el.innerHTML = '<div class="gx-row">' + g1 + g2 + '</div><div class="gx-row gx-sama">' + g3 + g3b + '</div><div class="gx-row gx-satu">' + g4 + '</div>';
   }
   /* nama butir yang mudah dibaca; pertanyaan lengkap dari tab Master Evaluasi L1 (muncul saat kursor di atas nama) */
