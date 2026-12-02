@@ -6,6 +6,8 @@
 (function () {
   // b = Baru, l = Lebih baik, p = Diperbaiki (masing-masing maksimal 2–3 poin)
   var RILIS = [
+    { v: '2.11', t: '2 Des 2026', b: ['Ringkasan Masukan Peserta (Perbaikan Berkelanjutan): masukan per kategori Instruktur, Materi, Sarpras tatap muka, dan Sarpras online, 10 tema teratas dengan persentase; klik tema untuk membaca komentarnya', 'Kartu Butir Kepuasan Tertinggi di samping Butir Kepuasan Terendah'],
+      l: ['Nama butir kepuasan memakai pertanyaan singkat (bukan kode seperti Dig-Sas 3 of 5); pertanyaan lengkap muncul saat kursor di atas nama', 'Perbaikan Berkelanjutan per PIC: hanya PIC yang punya masukan, 5 teratas + gabungan sisanya, batang menunjukkan persen tuntas tiap PIC', 'Laporan Kinerja Instruktur: semua komentar peserta dirangkum per tema dengan persentase'], p: [] },
     { v: '2.10', t: '1 Des 2026', b: ['Laporan Kinerja Instruktur (PDF) per instruktur: nilai per aspek, tren, total JP, rangkuman komentar peserta, daftar kelas; periode bisa dipilih', 'Tanda tangan TL EPMK bisa disimpan di dashboard dan langsung ditempel di laporan'], l: [], p: [] },
     { v: '2.9', t: '29 Nov 2026', b: [], l: ['Rekap Evaluasi Level 3 kini per peserta (Unit, Judul Pembelajaran, Angkatan, Nama Peserta, Skor Evaluasi, Tanggal Evaluasi); skor = rata-rata semua peserta'], p: [] },
     { v: '2.8', t: '27 Nov 2026', b: ['Action Step tiap indikator Konman diambil otomatis dari kolom Action Step sheet Konman (PPT Trajectory & Laporan bulanan)'], l: ['Grafik PPT Trajectory hanya menampilkan bulan sampai periode laporan (bulan sesudahnya dikosongkan)'], p: [] },
