@@ -6,7 +6,7 @@
   var st = { kat: 'MAT', buka: {} };
   var KAT = [['INS', 'Instruktur'], ['MAT', 'Materi'], ['OFF', 'Sarpras tatap muka'], ['ON', 'Sarpras online']];
   var NEG = /\b(kurang|perlu|sebaiknya|seharusnya|harusnya|perbanyak|diperbanyak|ditambah|ditambahkan|tambahkan|penambahan|mohon|harap|saran|lebih baik (lagi|jika|kalau|apabila|bila)|bisa lebih|dapat lebih|ditingkatkan|tingkatkan|update|diupdate|diperbarui|perbarui|diperbaharui|belum|rusak|kendala|gangguan|lambat|lemot|sulit|susah|bau|kotor|panas|gerah|kepanasan|kedinginan|terlalu|bingung|bosan|membosankan|monoton|mengantuk|ngantuk|putus|error|macet|terganggu|minim|sempit|terbatas|kalau bisa|alangkah|diharapkan|tidak (jelas|terdengar|sesuai|efektif|fokus|tepat|nyaman|lancar|stabil|berfungsi|memadai|tersedia|bisa|dapat|maksimal|optimal|kondusif|menarik|interaktif|baik|relevan|ada (alat|fasilitas|wifi|air|modul|materi))|tdk (jelas|sesuai|baik|bisa))\b/i;
-  var BUKAN = /^\W*(tidak ada|tdk ada|gak ada|nggak ada|belum ada|tidak)( (saran|masukan|kendala|keluhan|komentar|kekurangan|catatan))?\W*$|(tidak|tdk|tanpa|belum) (ada )?(kendala|masalah|kekurangan|keluhan|mengantuk|bosan)|tidak (membosankan|monoton|sulit|susah|kurang|kaku|terlalu)/i;
+  var BUKAN = /^\W*(tidak ada|tdk ada|gak ada|nggak ada|belum ada|tidak)( (saran|masukan|kendala|keluhan|komentar|kekurangan|catatan))?\W*$|(tidak|tdk|tanpa|belum) (ada )?(kendala|masalah|kekurangan|keluhan|mengantuk|bosan)|tidak (membosankan|monoton|sulit|susah|kurang|kaku|terlalu)|menghilangkan (ngantuk|kantuk|bosan|jenuh)/i;
   var TEMA = {
     INS: [
       ['Penguasaan dan penyampaian materi', /materi|penyampaian|menyampaikan|menjelaskan|penjelasan|paham|dipahami|kuasai|menguasai|sistematis|runtut|metode/i],
@@ -26,7 +26,11 @@
       ['Pelatihan diadakan lagi/rutin', /diadakan|rutin|berkala|lagi|refresh|penyegaran|kelanjutan/i],
       ['Modul/bahan dibagikan', /modul|bahan|soft ?copy|ppt|file|handout|slide|dibagikan|e-?book/i],
       ['Materi lanjutan/lebih mendalam', /lanjutan|mendalam|lebih dalam|advance|tingkat lanjut|level|detail|spesifik|rinci/i],
-      ['Materi terlalu padat atau sulit', /padat|terlalu banyak|sulit|berat|kompleks|rumit|cepat|bingung/i]
+      ['Materi terlalu padat atau sulit', /padat|terlalu banyak|sulit|berat|kompleks|rumit|cepat|bingung/i],
+      ['Penyajian lebih menarik (video, multimedia)', /membosankan|datar|ngantuk|video|menarik|multimedia|animasi|ditingkatkan|tingkatkan/i],
+      ['Soal dan tes evaluasi', /soal|test\b|tes\b|ujian|pilihan jawaban|post ?test|pre ?test|nilai/i],
+      ['Pelaksanaan online dan aplikasi', /online|daring|offline|aplikasi|record|lms|zoom/i],
+      ['Kurang sesuai (tanpa rincian)', /tidak sesuai|kurang sesuai|tidak baik|tdk baik|tidak cocok|kurang baik|tidak komprehensif|kurang komprehensif|kurang lengkap/i]
     ],
     OFF: [
       ['Alat praktik/alat uji kurang atau rusak', /alat|peralatan|uji|lab\b|laborat|praktik|praktek|workshop|material|sparepart|trainer|kit\b/i],
