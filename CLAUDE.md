@@ -83,6 +83,7 @@ _Butir bertanda ada di cabang `contoh-sorot`, menunggu "pasang"._
 - `assets/fitur.js` — mode presentasi & navigasi. `assets/anim.js` — animasi grafik. `assets/versi.js` — catatan rilis.
 
 ## Tertunda / ide
+- Cabang `contoh-ppt-dashboard` (ditahan pemilik 2 Des 2026): unduh PowerPoint dashboard (Admin) dengan templat resmi PLN `assets/ppt/templat-pln.pptx` (assets/pptdash.js, slide PptxGenJS dipindah ke paket templat via JSZip; branding "UPDL SEMARANG" di bawah logo PLN). Belum diuji di PowerPoint asli.
 - Data Kelas/Peserta 2025 untuk Pembanding Tahun Lalu (sudah ditawarkan).
 - Riwayat perubahan: tab "Log Perubahan" dibuat 25 Nov 2026 dan diisi ulang dari riwayat versi Drive + penanda data. Pencatatan otomatis (onEdit / simpan dashboard) belum terbukti jalan; cek saat ada edit berikutnya.
 - Penyebaran survei ke pengguna.
