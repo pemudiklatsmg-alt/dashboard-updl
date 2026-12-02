@@ -160,21 +160,28 @@
     A.openModal('<div class="modal-h"><div><div class="desc">A4 tegak · ' + A.namaBulan(A.S.bulan) + ' ' + A.S.tahun + '</div><h3>Unduh / Cetak</h3></div><button class="btn" data-close>Tutup</button></div>' +
       '<div class="cp-opts">' + pil('ringkas', 'Ringkas 1 halaman', 'Capaian, tren, 6 angka kunci, ' + (A.admin() ? 'perlu perhatian, ' : '') + 'indikator di bawah target. Cocok untuk pimpinan.', true) +
       pil('lengkap', 'Lengkap per bagian', 'Halaman ringkas + tiap bagian; bagian pendek digabung agar tidak ada ruang kosong. Cocok untuk arsip & rapat.') +
-      pil('ini', 'Halaman yang sedang dibuka', 'Hanya bagian: ' + esc(nama) + '.') + (A.admin() ? pil('excel', 'Excel (data)', 'Tabel angka per bagian, satu sheet per pilihan. Cocok untuk diolah lagi.') : '') + '</div>' + (window.DashLap && A.admin() ? DashLap.opsiHtml('cp') : '') +
+      pil('ini', 'Halaman yang sedang dibuka', 'Hanya bagian: ' + esc(nama) + '.') + (A.admin() ? pil('ppt', 'PowerPoint (bisa disunting)', 'Templat resmi PLN, satu slide per bagian dashboard. Angka, tabel & grafik bisa diedit.') + pil('excel', 'Excel (data)', 'Tabel angka per bagian, satu sheet per pilihan. Cocok untuk diolah lagi.') : '') + '</div>' + (window.DashLap && A.admin() ? DashLap.opsiHtml('cp') : '') +
       '<div class="cp-aksi"><button class="btn primary" type="button" id="cpGo">Cetak / Simpan PDF</button></div>' +
       '<p class="note">Di jendela cetak, pilih <b>Simpan sebagai PDF</b> (Safari: tombol PDF di kiri bawah → Simpan sebagai PDF). Agar lebih rapi, matikan pilihan <b>Header dan footer</b> bila tersedia.' + (A.admin() ? '' : ' Setiap halaman diberi keterangan akun & waktu cetak, dan unduhan tercatat di riwayat login.') + '</p>', 'cetak');
   }
   // tombol & opsi tanda tangan mengikuti pilihan PDF / Excel
   document.addEventListener('change', function (e) {
     if (!e.target.matches || !e.target.matches('input[name="cpJenis"]')) return;
-    var x = e.target.value === 'excel', g = document.getElementById('cpGo'), m = g && g.closest('.modal');
-    if (g) g.textContent = x ? 'Lanjut pilih isi Excel →' : 'Cetak / Simpan PDF';
+    var x = e.target.value === 'excel' || e.target.value === 'ppt', g = document.getElementById('cpGo'), m = g && g.closest('.modal');
+    if (g) g.textContent = e.target.value === 'excel' ? 'Lanjut pilih isi Excel →' : e.target.value === 'ppt' ? 'Unduh PowerPoint' : 'Cetak / Simpan PDF';
     if (m) Array.prototype.forEach.call(m.querySelectorAll('.cp-opts ~ *:not(.cp-aksi)'), function (n) { n.hidden = x; });
   });
   document.addEventListener('click', function (e) {
     var g = e.target.closest && e.target.closest('#cpGo'); if (!g) return;
     var r = document.querySelector('input[name="cpJenis"]:checked'), j = r ? r.value : 'ringkas';
     if (j === 'excel') { var mx = document.querySelector('.modal [data-close]'); if (mx) mx.click(); var eb = document.getElementById('exportBtn'); setTimeout(function () { if (eb) eb.click(); }, 250); return; }
+    if (j === 'ppt' && window.DashPPT) {
+      g.disabled = true; g.textContent = 'Menyusun PowerPoint…';
+      DashPPT.buat().then(function () { var mm = document.querySelector('.modal [data-close]'); if (mm) mm.click(); A.toast('PowerPoint diunduh.'); })
+        .catch(function (er) { g.disabled = false; g.textContent = 'Unduh PowerPoint'; A.toast('Gagal menyusun PowerPoint: ' + ((er && er.message) || er)); });
+      try { var se0 = D.sesi(); if (se0 && se0.token) D.api({ aksi: 'catatCetak', token: se0.token, jenis: 'ppt', perangkat: A.perangkat ? A.perangkat() : '' }).catch(function () {}); } catch (er) { /* abaikan */ }
+      return;
+    }
     if (window.DashLap) DashLap.baca(g.closest('.modal'));
     var m = document.querySelector('.modal [data-close]'); if (m) m.click();
     setTimeout(function () { cetak(j); }, 200);

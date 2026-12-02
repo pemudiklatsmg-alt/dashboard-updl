@@ -604,4 +604,5 @@
     }
   };
   void kolomHuruf;
+  window.DashExport = { hitung: hitung };
 })();
