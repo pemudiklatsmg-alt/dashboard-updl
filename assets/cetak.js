@@ -28,9 +28,14 @@
       '<div><b>' + esc(m.judul || 'Dashboard Kinerja UPDL Semarang') + '</b><span>' + esc(judul) + '</span></div>' +
       '<div class="cp-per"><b>' + A.namaBulan(S.bulan) + ' ' + S.tahun + '</b><span>' + (window.DashLap ? 'tanggal ' + DashLap.tglPanjang(DashLap.opsi().tgl) : 'dicetak ' + new Date().toLocaleDateString('id-ID')) + (m.user ? ' · ' + esc(m.user) : '') + '</span></div></div>';
   }
+  /* penanda di kaki halaman: siapa & kapan mencetak (dokumen internal) */
+  function jejak() {
+    var m = A.S.data.meta || {}, d = new Date(), j = ('0' + d.getHours()).slice(-2) + '.' + ('0' + d.getMinutes()).slice(-2);
+    return 'Dicetak ' + d.getDate() + ' ' + D.BLN3[d.getMonth()] + ' ' + d.getFullYear() + ' ' + j + (m.user ? ' oleh akun ' + esc(m.user) : '') + ' · Dokumen internal, tidak untuk disebarluaskan';
+  }
   function halaman(judul, isiHtmlAtauEl) {
     var pg = document.createElement('div'); pg.className = 'cp-page';
-    pg.innerHTML = kop(judul) + '<div class="cp-body"><div class="cp-isi"></div></div><div class="cp-foot"><span>Sumber: Konman, Rendiklat, MLI Probis, dan Profil Risiko</span><span class="cp-no"></span></div>';
+    pg.innerHTML = kop(judul) + '<div class="cp-body"><div class="cp-isi"></div></div><div class="cp-foot"><span>Sumber: Konman, Rendiklat, MLI Probis, dan Profil Risiko · ' + jejak() + '</span><span class="cp-no"></span></div>';
     var isi = pg.querySelector('.cp-isi');
     (Array.isArray(isiHtmlAtauEl) ? isiHtmlAtauEl : [isiHtmlAtauEl]).forEach(function (x) { if (typeof x === 'string') isi.insertAdjacentHTML('beforeend', x); else if (x) isi.appendChild(x); });
     return pg;
@@ -39,7 +44,7 @@
   function halRingkas() {
     var S = A.S, Bn = A.B(), rgk = $('rgk'), out = [];
     var top = rgk.querySelector('.rgk-hero'), tiles = rgk.querySelector('.rgk-t');
-    var P = A.perhatian().slice(0, 6);
+    var P = A.admin() ? A.perhatian().slice(0, 6) : null;   // "Perlu perhatian" khusus Admin
     var bawah = A.konmanAda(Bn) ? A.K().items.filter(function (it) { return !it.isGroup && !it.pengurang && D.hasData(it, Bn); })
       .map(function (it) { return { it: it, v: D.capaianItem(it, Bn) }; }).filter(function (x) { return x.v !== null && x.v !== undefined && x.v < 0.9999; })
       .sort(function (a, b) { return a.v - b.v; }) : [];
@@ -47,7 +52,7 @@
     if (tiles) out.push(salin(tiles));
     var r2 = sec('bulanan'); if (r2) out.push(salin(r2));
     var ev = sec('evaluasi'); if (ev) out.push(salin(ev));
-    out.push('<div class="cp-dua"><div class="cp-box"><h4>Perlu perhatian</h4>' + (P.length ? '<ul class="cp-ul">' + P.map(function (x) { return '<li data-st="' + x.c + '"><i></i><span>' + x.t + '</span></li>'; }).join('') + '</ul>' : '<p class="cp-ok">Tidak ada yang perlu perhatian.</p>') + '</div>' +
+    out.push('<div class="' + (P ? 'cp-dua' : 'cp-satu') + '">' + (!P ? '' : '<div class="cp-box"><h4>Perlu perhatian</h4>' + (P.length ? '<ul class="cp-ul">' + P.map(function (x) { return '<li data-st="' + x.c + '"><i></i><span>' + x.t + '</span></li>'; }).join('') + '</ul>' : '<p class="cp-ok">Tidak ada yang perlu perhatian.</p>') + '</div>') +
       '<div class="cp-box"><h4>Indikator belum mencapai target · ' + A.namaBulan(S.bulan) + '</h4>' + (bawah.length ? '<table class="cp-tb"><tbody>' + bawah.map(function (x) {
         var st = A.status(x.v); return '<tr><td>' + esc(A.labelNo ? A.labelNo(x.it) : '') + '</td><td>' + esc(x.it.pendek) + '</td><td class="' + st.c + '"><b>' + D.fmt(x.v * 100, 1) + '%</b></td></tr>';
       }).join('') + '</tbody></table>' : '<p class="cp-ok">Semua indikator mencapai target.</p>') + '</div></div>');
@@ -117,7 +122,7 @@
     if (judulKop) judulKop.textContent = jenis === 'ringkas' ? 'Laporan ringkas' : jenis === 'lengkap' ? 'Laporan lengkap' : 'Laporan bagian terpilih';
     var tb = document.createElement('table'); tb.className = 'cp-doc';
     tb.innerHTML = '<thead><tr><td><div class="cp-atas"></div></td></tr></thead><tbody><tr><td class="cp-td"></td></tr></tbody>' +
-      '<tfoot><tr><td><div class="cp-bawah">Sumber: Konman, Rendiklat, MLI Probis, dan Profil Risiko</div></td></tr></tfoot>';
+      '<tfoot><tr><td><div class="cp-bawah">Sumber: Konman, Rendiklat, MLI Probis, dan Profil Risiko · ' + jejak() + '</div></td></tr></tfoot>';
     tb.querySelector('.cp-atas').appendChild(kopEl);
     var td = tb.querySelector('.cp-td');
     bag.forEach(function (p, i) {
@@ -127,7 +132,7 @@
       var isi = p.querySelector('.cp-isi'); isi.removeAttribute('style'); sec.appendChild(isi); td.appendChild(sec);
     });
     // pelengkap laporan: narasi analisis di awal, kolom tanda tangan di akhir
-    if (window.DashLap) {
+    if (window.DashLap && A.admin()) {   // narasi & tanda tangan khusus Admin
       var op = DashLap.opsi(), s1 = td.querySelector('.cp-sec .cp-isi');
       if (op.narasi && s1) s1.insertAdjacentHTML('afterbegin', DashLap.narasiHtml());
       if (op.ttd.length) td.insertAdjacentHTML('beforeend', DashLap.ttdHtml());
@@ -153,11 +158,11 @@
     var nama = { semua: 'Semua bagian', ringkasan: 'Ringkasan', kinerja: 'Kinerja Unit', maturity: 'Maturity Level', pembelajaran: 'Rekap Pembelajaran', evaluasi: 'Evaluasi', perbaikan: 'Perbaikan Berkelanjutan', sdm: 'SDM & Inovasi', risiko: 'Risiko & Mutu', tugas: 'Tugas Tim EPMK' }[A.S.vt || 'semua'];
     var pil = function (k, j, d, on) { return '<label class="cp-opt"><input type="radio" name="cpJenis" value="' + k + '"' + (on ? ' checked' : '') + '><span><b>' + j + '</b><small>' + d + '</small></span></label>'; };
     A.openModal('<div class="modal-h"><div><div class="desc">A4 tegak · ' + A.namaBulan(A.S.bulan) + ' ' + A.S.tahun + '</div><h3>Unduh / Cetak</h3></div><button class="btn" data-close>Tutup</button></div>' +
-      '<div class="cp-opts">' + pil('ringkas', 'Ringkas 1 halaman', 'Capaian, tren, 6 angka kunci, perlu perhatian, indikator di bawah target. Cocok untuk pimpinan.', true) +
+      '<div class="cp-opts">' + pil('ringkas', 'Ringkas 1 halaman', 'Capaian, tren, 6 angka kunci, ' + (A.admin() ? 'perlu perhatian, ' : '') + 'indikator di bawah target. Cocok untuk pimpinan.', true) +
       pil('lengkap', 'Lengkap per bagian', 'Halaman ringkas + tiap bagian; bagian pendek digabung agar tidak ada ruang kosong. Cocok untuk arsip & rapat.') +
-      pil('ini', 'Halaman yang sedang dibuka', 'Hanya bagian: ' + esc(nama) + '.') + pil('excel', 'Excel (data)', 'Tabel angka per bagian, satu sheet per pilihan. Cocok untuk diolah lagi.') + '</div>' + (window.DashLap ? DashLap.opsiHtml('cp') : '') +
+      pil('ini', 'Halaman yang sedang dibuka', 'Hanya bagian: ' + esc(nama) + '.') + (A.admin() ? pil('excel', 'Excel (data)', 'Tabel angka per bagian, satu sheet per pilihan. Cocok untuk diolah lagi.') : '') + '</div>' + (window.DashLap && A.admin() ? DashLap.opsiHtml('cp') : '') +
       '<div class="cp-aksi"><button class="btn primary" type="button" id="cpGo">Cetak / Simpan PDF</button></div>' +
-      '<p class="note">Di jendela cetak, pilih <b>Simpan sebagai PDF</b> (Safari: tombol PDF di kiri bawah → Simpan sebagai PDF). Agar lebih rapi, matikan pilihan <b>Header dan footer</b> bila tersedia.</p>', 'cetak');
+      '<p class="note">Di jendela cetak, pilih <b>Simpan sebagai PDF</b> (Safari: tombol PDF di kiri bawah → Simpan sebagai PDF). Agar lebih rapi, matikan pilihan <b>Header dan footer</b> bila tersedia.' + (A.admin() ? '' : ' Setiap halaman diberi keterangan akun & waktu cetak, dan unduhan tercatat di riwayat login.') + '</p>', 'cetak');
   }
   // tombol & opsi tanda tangan mengikuti pilihan PDF / Excel
   document.addEventListener('change', function (e) {
@@ -173,6 +178,7 @@
     if (window.DashLap) DashLap.baca(g.closest('.modal'));
     var m = document.querySelector('.modal [data-close]'); if (m) m.click();
     setTimeout(function () { cetak(j); }, 200);
+    try { var se = D.sesi(); if (se && se.token) D.api({ aksi: 'catatCetak', token: se.token, jenis: j, perangkat: A.perangkat ? A.perangkat() : '' }).catch(function () {}); } catch (er) { /* abaikan */ }
   });
   /* Ctrl/Cmd+P atau menu cetak browser: pakai laporan ringkas */
   window.addEventListener('beforeprint', function () {
