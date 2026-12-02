@@ -65,8 +65,8 @@
   function mendatar(list, o) {
     o = o || {}; if (!list.length) return '<div class="empty">' + esc(o.kosong || 'Belum ada data.') + '</div>';
     var mx = o.max || Math.max.apply(null, list.map(function (x) { return x.v || 0; })) || 1;
-    return '<div class="gx-hb">' + list.map(function (x) {
-      return '<div class="gx-hr' + (x.attr ? ' gx-klik' : '') + '"' + (x.st ? ' data-st="' + x.st + '"' : '') + (x.attr ? ' ' + x.attr + ' tabindex="0" role="button" title="Klik untuk daftar kelas"' : '') + '><span class="gx-hl" title="' + esc(x.l) + '">' + esc(x.l) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>' +
+    return '<div class="gx-hb' + (o.cls ? ' ' + o.cls : '') + '">' + list.map(function (x) {
+      return '<div class="gx-hr' + (x.attr ? ' gx-klik' : '') + '"' + (x.st ? ' data-st="' + x.st + '"' : '') + (x.attr ? ' ' + x.attr + ' tabindex="0" role="button" title="Klik untuk daftar kelas"' : '') + '><span class="gx-hl" title="' + esc(x.t || x.l) + '">' + esc(x.l) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>' +
         '<span class="gx-ht"><i style="width:' + Math.max(1.5, (x.v || 0) / mx * 100).toFixed(1) + '%"></i>' + (o.target ? '<em style="left:' + (o.target / mx * 100).toFixed(1) + '%" title="target"></em>' : '') + '</span>' +
         '<b class="gx-hv">' + esc(o.fmt ? o.fmt(x.v) : D.fmt(x.v, 0)) + '</b></div>';
     }).join('') + '</div>';
@@ -138,13 +138,39 @@
       if (L.length > 1) { var urut = L.slice().sort(function (a, b) { return b.nilai - a.nilai; }), rt = L.reduce(function (t, a) { return t + a.nilai; }, 0) / L.length;
         html += '<div class="asp-ring"><span>Rata-rata <b class="num">' + D.fmt(rt, 2) + '</b></span><span>Tertinggi <b>' + esc(urut[0].nama) + '</b></span><span>Terendah <b>' + esc(urut[urut.length - 1].nama) + '</b></span></div>'; }
       return html; })(), keRinci('kepuasan', 'Rincian kepuasan peserta'));
-    var low = k ? k.butir.filter(function (b) { return b.nilai !== null && b.n >= 5; }).sort(function (a, b) { return a.nilai - b.nilai; }).slice(0, 6) : [];
-    var g3 = panel('Butir Kepuasan Terendah', 'Enam pertanyaan dengan nilai terendah s.d. ' + A.namaBulan(m) + '. Bahan prioritas perbaikan.', mendatar(low.map(function (b) { return { l: b.label, sub: b.aspek, v: b.nilai, st: b.nilai >= 4.2 ? 'good' : b.nilai >= 3.8 ? 'warn' : 'bad' }; }), { max: 5, fmt: function (v) { return D.fmt(v, 2); }, kosong: 'Belum ada data kepuasan.' }), keRinci('kepuasan', 'Rincian kepuasan peserta'));
+    var ok = k ? k.butir.filter(function (b) { return b.nilai !== null && b.n >= 5; }) : [];
+    var low = ok.slice().sort(function (a, b) { return a.nilai - b.nilai; }).slice(0, 6), top = ok.slice().sort(function (a, b) { return b.nilai - a.nilai; }).slice(0, 6);
+    var baris = function (b) { var a = artiButir(b.label); return { l: a.pendek, sub: a.objek, t: a.tanya ? a.tanya + ' (' + b.label + ')' : b.label, v: b.nilai, st: b.nilai >= 4.2 ? 'good' : b.nilai >= 3.8 ? 'warn' : 'bad' }; };
+    var opsiB = { cls: 'gx-bt', max: 5, fmt: function (v) { return D.fmt(v, 2); }, kosong: 'Belum ada data kepuasan.' };
+    var g3 = panel('Butir Kepuasan Terendah', 'Enam pertanyaan dengan nilai terendah s.d. ' + A.namaBulan(m) + '. Bahan prioritas perbaikan.', mendatar(low.map(baris), opsiB), keRinci('kepuasan', 'Rincian kepuasan peserta'));
+    var g3b = panel('Butir Kepuasan Tertinggi', 'Enam pertanyaan dengan nilai tertinggi s.d. ' + A.namaBulan(m) + '. Kekuatan yang perlu dipertahankan.', mendatar(top.map(baris), opsiB), keRinci('kepuasan', 'Rincian kepuasan peserta'));
     var se = A.ev('sertifikat', S.tahun, m), stN = (E.sertifikat && E.sertifikat.status) || [];
     var wst = ['good', 'info', 'good', 'info', 'idle', 'bad', 'warn'];
     var g4 = panel('Status Sertifikat', 'Sertifikat pelatihan s.d. ' + A.namaBulan(m) + (se && se.total ? ': <b>' + D.fmt(se.terbit, 0) + '</b> dari ' + D.fmt(se.total, 0) + ' sudah terbit (Finish TTE GM).' : '.'),
       mendatar(se ? stN.map(function (n, i) { return { l: n, v: se.cnt[i], st: wst[i] }; }).filter(function (x) { return x.v; }) : [], { fmt: function (v) { return D.fmt(v, 0); }, kosong: 'Belum ada data sertifikat.' }), keRinci('sert', 'Rincian sertifikat'));
-    el.innerHTML = '<div class="gx-row">' + g1 + g2 + '</div><div class="gx-row gx-sama">' + g3 + g4 + '</div>';
+    el.innerHTML = '<div class="gx-row">' + g1 + g2 + '</div><div class="gx-row gx-sama">' + g3 + g3b + '</div><div class="gx-row gx-satu">' + g4 + '</div>';
+  }
+  /* nama butir yang mudah dibaca; pertanyaan lengkap dari tab Master Evaluasi L1 (muncul saat kursor di atas nama) */
+  var PENDEK = {
+    'ins-eng 1 of 2': 'Instruktur mendorong partisipasi aktif', 'ins-eng 2 of 2': 'Metode mengajar membuat peserta terlibat',
+    'ins-rel 1 of 2': 'Materi dikaitkan dengan pekerjaan', 'ins-rel 2 of 2': 'Contoh pengalaman relevan dengan tugas',
+    'ins-sat 1 of 4': 'Metode mengajar instruktur disukai', 'ins-sat 2 of 4': 'Cara berbagi pengalaman/studi kasus',
+    'ins-sat 3 of 4': 'Manajemen waktu instruktur', 'ins-sat 4 of 4': 'Penampilan profesional instruktur', 'ins-rat': 'Kepuasan keseluruhan pada instruktur',
+    'mat-eng 1 of 2': 'Studi kasus mendorong diskusi', 'mat-eng 2 of 2': 'Materi memotivasi belajar lebih lanjut',
+    'mat-rel 1 of 2': 'Materi bisa diterapkan di pekerjaan', 'mat-rel 2 of 2': 'Materi meningkatkan kompetensi',
+    'mat-sat 1 of 2': 'Materi disajikan menarik', 'mat-sat 2 of 2': 'Bersedia merekomendasikan materi', 'mat-rat': 'Kepuasan keseluruhan pada materi',
+    'sarpras-sas 1 of 5': 'Ruang kelas nyaman', 'sarpras-sas 2 of 5': 'Meja, kursi, cahaya & udara memadai', 'sarpras-sas 3 of 5': 'Peralatan belajar berfungsi baik',
+    'sarpras-sas 4 of 5': 'Lab/ruang praktik sesuai kebutuhan', 'sarpras-sas 5 of 5': 'Sarana pendukung (toilet, parkir) layak', 'sarpras-rat': 'Kepuasan keseluruhan kelas tatap muka',
+    'dig-sas 1 of 5': 'Platform online mudah diakses', 'dig-sas 2 of 5': 'Modul digital mudah dipahami', 'dig-sas 3 of 5': 'Koneksi internet & audio/video lancar',
+    'dig-sas 4 of 5': 'Media interaktif menambah efektivitas', 'dig-sas 5 of 5': 'Rekaman & forum membantu mengulang', 'dig-rat': 'Kepuasan keseluruhan kelas online'
+  };
+  var OBJEK = { instruktur: 'Instruktur', materi: 'Materi', 'sar-pras (offline)': 'Sarpras tatap muka', 'sar-pras (online)': 'Kelas online' };
+  function kunciB(x) { return String(x || '').toLowerCase().replace(/\s*0f\s*/, ' of ').replace(/[\s-]+/g, ' ').trim(); }
+  function artiButir(label) {
+    var k = kunciB(label), M = (A.S.data && A.S.data.masterL1) || [], r = M.filter(function (x) { return kunciB(x[0]) === k; })[0], pd = {};
+    Object.keys(PENDEK).forEach(function (x) { pd[kunciB(x)] = PENDEK[x]; });
+    var tanya = r ? r[3] : '', pendek = pd[k] || (tanya ? tanya.replace(/^saya\s+/i, '').replace(/\s+(secara keseluruhan|dalam menyampaikan materi pembelajaran)$/i, '') : label);
+    return { pendek: pendek, tanya: tanya, objek: r ? (OBJEK[String(r[1]).toLowerCase()] || r[1]) : '' };
   }
 
   /* ---------- Ringkasan: dua grafik tren di bawah angka kunci ---------- */
