@@ -2999,3 +2999,25 @@ body :is(.tbl, .etbl) > tr:first-child > th { background: var(--th-bg) !importan
 @keyframes rdCari{from{flex-basis:36px;width:36px;opacity:.5}to{flex-basis:300px;width:300px;opacity:1}}
 .lb-ins{order:3;display:inline-flex;gap:8px;align-items:center;font-size:13px}.lb-ins select{max-width:320px}
 .lb-ttdgb{order:5}.lb-ttdganti{cursor:pointer;color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+
+/* Ringkasan Masukan Peserta */
+.km-seg { flex-wrap: wrap; margin-bottom: 13px; }
+.km-seg button { padding: 5px 13px; font-size: 13px; }
+.km-seg .num { opacity: .7; font-weight: 500; margin-left: 3px; }
+.km-sum { font-size: 14px; color: var(--ink-2); margin-bottom: 8px; }
+.km-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.km-r { border-top: 1px solid var(--line); }
+.km-h { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(80px, 26%) 84px; gap: 13px; align-items: center; padding: 10px 0; }
+.km-h:hover .km-n, .km-h:focus-visible .km-n { color: var(--accent); }
+.km-h:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.km-no { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--chip, var(--line)); color: var(--ink-2); }
+.km-r:first-child .km-no { background: var(--accent); color: #fff; }
+.km-n { font-size: 14px; font-weight: 600; color: var(--ink); min-width: 0; }
+.km-n small { display: block; font-weight: 400; font-size: 12px; color: var(--ink-3); font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
+.km-bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.km-bar i { display: block; height: 100%; border-radius: 4px; background: var(--warn); }
+.km-lain .km-bar i { background: var(--idle); }
+.km-v { text-align: right; line-height: 1.2; } .km-v b { font-size: 15px; } .km-v small { display: block; font-size: 12px; color: var(--ink-3); }
+.km-isi { margin: 0 0 13px 41px; padding: 8px 13px; list-style: disc; max-height: 280px; overflow: auto; background: var(--bg-2, rgba(127,127,127,.06)); border-radius: 8px; font-size: 13px; }
+.km-isi li { margin: 5px 0 5px 13px; } .km-isi small { display: block; color: var(--ink-3); font-size: 12px; }
+@media (max-width: 600px) { .km-h { grid-template-columns: 26px minmax(0, 1fr) auto; } .km-bar { grid-column: 2 / -1; grid-row: 2; } .km-isi { margin-left: 0; } }
