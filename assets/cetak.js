@@ -9,14 +9,19 @@
 
   var BAG = [
     { k: ['bulanan'], n: 'Capaian Kinerja per Bulan' }, { k: ['indikator'], n: 'Indikator Kinerja & Kepatuhan' }, { k: ['maturity'], n: 'Maturity Level' },
-{ k: ['ringkasan', 'pemb-grafik'], n: 'Rekap Pembelajaran' }, { k: ['evaluasi', 'eval-grafik'], n: 'Evaluasi Pembelajaran' }, { k: ['perbaikan'], n: 'Perbaikan Berkelanjutan' }, { k: ['audit'], n: 'Audit Internal' },
+{ k: ['ringkasan', 'pemb-grafik'], n: 'Rekap Pembelajaran' }, { k: ['evaluasi', 'eval-grafik'], n: 'Evaluasi Pembelajaran' }, { k: ['perbaikan', 'masukan'], n: 'Perbaikan Berkelanjutan' }, { k: ['audit'], n: 'Audit Internal' },
     { k: ['pengembangan'], n: 'Pengembangan Pegawai & Inovasi' }, { k: ['isu'], n: 'Isu & Pihak Berkepentingan' },
     { k: ['risiko'], n: 'Peta Risiko' }, { k: ['kri'], n: 'Key Risk Indicator' }, { k: ['fraud'], n: 'Risiko Fraud (FRA)' }
   ];
-  var TAB = { kinerja: ['bulanan', 'banding', 'indikator'], maturity: ['maturity'], pembelajaran: ['ringkasan', 'pemb-grafik'], evaluasi: ['evaluasi', 'eval-grafik'], perbaikan: ['perbaikan', 'audit'], sdm: ['pengembangan'], risiko: ['isu', 'risiko', 'kri', 'fraud'] };
+  var TAB = { kinerja: ['bulanan', 'banding', 'indikator'], maturity: ['maturity'], pembelajaran: ['ringkasan', 'pemb-grafik'], evaluasi: ['evaluasi', 'eval-grafik'], perbaikan: ['perbaikan', 'masukan', 'audit'], sdm: ['pengembangan'], risiko: ['isu', 'risiko', 'kri', 'fraud'] };
 
   function salin(el) {
-    var c = el.cloneNode(true); c.hidden = false; c.removeAttribute('id');
+    var c = el.cloneNode(true); c.hidden = false;
+    if (el.id === 'kmPanel' && window.DashKomentar && DashKomentar.htmlCetak) {   // masukan peserta: cetak keempat kategori
+      var kb = c.querySelector('#kmBody'); if (kb) kb.innerHTML = DashKomentar.htmlCetak();
+      var kd = c.querySelector('#kmDesc'); if (kd) kd.textContent = kd.textContent.replace(/ Klik tema untuk membaca komentarnya\.$/, '');
+    }
+    c.removeAttribute('id');
     Array.prototype.forEach.call(c.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
     Array.prototype.forEach.call(c.querySelectorAll('[hidden]'), function (x) { if (!x.closest('.modal')) x.hidden = false; });
     return c;

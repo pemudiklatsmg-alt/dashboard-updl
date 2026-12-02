@@ -78,30 +78,41 @@
     });
     return o;
   }
+  function periode() { var S = A().S; return S.bulan > 1 ? 'Januari–' + A().namaBulan(S.bulan) + ' ' + S.tahun : A().namaBulan(S.bulan) + ' ' + S.tahun; }
+  /* isi satu kategori; cetak = tanpa tombol buka-tutup, tema tidak dibuka */
+  function isiKat(o, kat, cetak) {
+    var x = o[kat], nmKat = KAT.filter(function (k) { return k[0] === kat; })[0][1];
+    var top = x.tema.filter(function (t) { return !umum(t); }).slice(0, 10), lain = x.tema.filter(umum);
+    var baris = function (t, i) {
+      var pc = Math.round(t.p * 100), id = kat + '|' + t.nama, buka = !cetak && !!st.buka[id], tag = cetak ? 'div' : 'button';
+      return '<li class="km-r' + (i < 0 ? ' km-lain' : '') + '"><' + tag + (cetak ? ' class="km-h"' : ' type="button" class="km-h" data-kmt="' + esc(id) + '" aria-expanded="' + buka + '"') + '>' +
+        '<span class="km-no">' + (i < 0 ? '–' : i + 1) + '</span><span class="km-n">' + esc(t.nama) + '<small>“' + esc(t.L[0].t.length > 110 ? t.L[0].t.slice(0, 108) + '…' : t.L[0].t) + '”</small></span>' +
+        '<span class="km-bar"><i style="width:' + Math.max(2, pc) + '%"></i></span><span class="km-v"><b class="num">' + pc + '%</b><small>' + t.L.length + ' masukan</small></span></' + tag + '>' +
+        (buka ? '<ul class="km-isi">' + t.L.slice(0, 60).map(function (m) { return '<li>' + esc(m.t) + '<small>' + esc(m.kelas) + '</small></li>'; }).join('') + (t.L.length > 60 ? '<li class="desc">dan ' + (t.L.length - 60) + ' masukan lain</li>' : '') + '</ul>' : '') + '</li>';
+    };
+    return x.m.length ?
+      '<div class="km-sum"><b class="num">' + x.m.length + '</b> masukan dari ' + D.fmt(x.kom, 0) + ' komentar tentang ' + esc(nmKat.toLowerCase()) + ' (' + D.fmt(x.m.length / x.kom * 100, 0) + '%); sisanya berupa apresiasi atau jawaban singkat.</div>' +
+      '<ol class="km-list">' + top.map(baris).join('') + lain.map(function (t) { return baris(t, -1); }).join('') + '</ol>' +
+      (cetak ? '' : '<div class="note">Persentase = jumlah masukan yang menyebut tema tersebut ÷ seluruh masukan kategori ' + esc(nmKat) + '. Satu masukan bisa menyebut lebih dari satu tema. Komentar yang sama dalam satu kelas dihitung sekali. Sumber: ' + (kat === 'INS' ? 'Data - Instruktur EL1' : 'Perbaikan Berkelanjutan (kolom Kategori Komentar)') + '.</div>')
+      : '<div class="empty">Belum ada masukan peserta untuk kategori ' + esc(nmKat) + ' pada ' + esc(periode()) + '.</div>';
+  }
   function render() {
     var el = document.getElementById('kmBody'); if (!el) return;
     var S = A().S; if (!S.data) return;
-    var o = kumpul(), x = o[st.kat], nmKat = KAT.filter(function (k) { return k[0] === st.kat; })[0][1];
-    var per = S.bulan > 1 ? 'Januari–' + A().namaBulan(S.bulan) + ' ' + S.tahun : A().namaBulan(S.bulan) + ' ' + S.tahun;
-    document.getElementById('kmDesc').textContent = 'Komentar Evaluasi Level 1 ' + per + ' yang berisi masukan, dikelompokkan per tema. Klik tema untuk membaca komentarnya.';
+    var o = kumpul();
+    document.getElementById('kmDesc').textContent = 'Komentar Evaluasi Level 1 ' + periode() + ' yang berisi masukan, dikelompokkan per tema. Klik tema untuk membaca komentarnya.';
     var seg = '<div class="seg km-seg" role="group" aria-label="Kategori komentar">' + KAT.map(function (k) { return '<button type="button" data-km="' + k[0] + '" aria-pressed="' + (k[0] === st.kat) + '">' + esc(k[1]) + ' <span class="num">' + o[k[0]].m.length + '</span></button>'; }).join('') + '</div>';
-    var top = x.tema.filter(function (t) { return !umum(t); }).slice(0, 10), lain = x.tema.filter(umum);
-    var baris = function (t, i) {
-      var pc = Math.round(t.p * 100), id = st.kat + '|' + t.nama, buka = !!st.buka[id];
-      return '<li class="km-r' + (i < 0 ? ' km-lain' : '') + '"><button type="button" class="km-h" data-kmt="' + esc(id) + '" aria-expanded="' + buka + '">' +
-        '<span class="km-no">' + (i < 0 ? '–' : i + 1) + '</span><span class="km-n">' + esc(t.nama) + '<small>“' + esc(t.L[0].t.length > 110 ? t.L[0].t.slice(0, 108) + '…' : t.L[0].t) + '”</small></span>' +
-        '<span class="km-bar"><i style="width:' + Math.max(2, pc) + '%"></i></span><span class="km-v"><b class="num">' + pc + '%</b><small>' + t.L.length + ' masukan</small></span></button>' +
-        (buka ? '<ul class="km-isi">' + t.L.slice(0, 60).map(function (m) { return '<li>' + esc(m.t) + '<small>' + esc(m.kelas) + '</small></li>'; }).join('') + (t.L.length > 60 ? '<li class="desc">dan ' + (t.L.length - 60) + ' masukan lain</li>' : '') + '</ul>' : '') + '</li>';
-    };
-    el.innerHTML = seg + (x.m.length ?
-      '<div class="km-sum"><b class="num">' + x.m.length + '</b> masukan dari ' + D.fmt(x.kom, 0) + ' komentar tentang ' + esc(nmKat.toLowerCase()) + ' (' + D.fmt(x.m.length / x.kom * 100, 0) + '%); sisanya berupa apresiasi atau jawaban singkat.</div>' +
-      '<ol class="km-list">' + top.map(baris).join('') + lain.map(function (t) { return baris(t, -1); }).join('') + '</ol>' +
-      '<div class="note">Persentase = jumlah masukan yang menyebut tema tersebut ÷ seluruh masukan kategori ' + esc(nmKat) + '. Satu masukan bisa menyebut lebih dari satu tema. Komentar yang sama dalam satu kelas dihitung sekali. Sumber: ' + (st.kat === 'INS' ? 'Data - Instruktur EL1' : 'Perbaikan Berkelanjutan (kolom Kategori Komentar)') + '.</div>'
-      : '<div class="empty">Belum ada masukan peserta untuk kategori ' + esc(nmKat) + ' pada ' + esc(per) + '.</div>');
+    el.innerHTML = seg + isiKat(o, st.kat, false);
+  }
+  /* untuk Unduh / Cetak PDF: keempat kategori sekaligus */
+  function htmlCetak() {
+    var o = kumpul();
+    return KAT.map(function (k) { return '<div class="km-cetak"><h3>' + esc(k[1]) + '</h3>' + isiKat(o, k[0], true) + '</div>'; }).join('') +
+      '<div class="note">Persentase = jumlah masukan yang menyebut tema ÷ seluruh masukan kategorinya; satu masukan bisa menyebut lebih dari satu tema. Komentar yang sama dalam satu kelas dihitung sekali.</div>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-km]'); if (b) { st.kat = b.getAttribute('data-km'); render(); return; }
     var t = e.target.closest && e.target.closest('[data-kmt]'); if (t) { var id = t.getAttribute('data-kmt'); st.buka[id] = !st.buka[id]; render(); }
   });
-  window.DashKomentar = { render: render, _kumpul: kumpul };
+  window.DashKomentar = { render: render, htmlCetak: htmlCetak, _kumpul: kumpul };
 })();
