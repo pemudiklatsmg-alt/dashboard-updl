@@ -28,7 +28,7 @@
  * ==========================================================================
  */
 
-var VERSI = 15;   // 15: data instruktur + NIP, unit, durasi mengajar, komentar (laporan kinerja instruktur); 14: Rekap L3 per peserta (Unit, Judul Pembelajaran, Angkatan, Nama Peserta, Skor Evaluasi, Tanggal Evaluasi); 13: penanda notulen diubah setelah Final; 12: notulensi rapat (tab Notulen & Notulen Isi)
+var VERSI = 16;   // 16: catat unduh/cetak PDF dashboard (akun Lihat boleh cetak); 15: data instruktur + NIP, unit, durasi mengajar, komentar (laporan kinerja instruktur); 14: Rekap L3 per peserta (Unit, Judul Pembelajaran, Angkatan, Nama Peserta, Skor Evaluasi, Tanggal Evaluasi); 13: penanda notulen diubah setelah Final; 12: notulensi rapat (tab Notulen & Notulen Isi)
 var BULAN_ = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
 
 var TAB = {
@@ -568,6 +568,7 @@ function doPost(e) {
       var lk = LockService.getScriptLock(); lk.waitLock(20000);
       try { var tl = simpanTugasLain_(req, sesi.user); var dt = req.data || {}; catatUbah_(sesi.user, 'dashboard', TAB.TUGASLAIN, req.op === 'status' ? 'Ubah status' : dt.id ? 'Ubah tugas' : 'Tambah tugas', [dt.uraian, dt.jenis, dt.pic, dt.status ? 'status: ' + dt.status : '', dt.id ? 'ID ' + dt.id : ''].filter(Boolean).join(' · ')); return json_(tl); } finally { lk.releaseLock(); }
     }
+    if (req.aksi === 'catatCetak') { catatLogin_(sesi.user, sesi.peran, 'Unduh/Cetak PDF dashboard (' + String(req.jenis || '').replace(/[^a-z]/gi, '').slice(0, 12) + ')', req.perangkat); return json_({ ok: true }); }
     if (req.aksi === 'log') {
       if (sesi.peran !== 'admin') throw new Error('Ringkasan login hanya untuk akun Admin.');
       return json_({ ok: true, log: ringkasLog_(30) });

@@ -2212,7 +2212,7 @@
     lompatKe: function (b, p) { return lompatKe(b, p); },
     S: S, K: K, kelas: kelas, set: set, find: find, konmanAda: konmanAda, totalSkor: totalSkor, pengurang: pengurang,
     kepRows: kepRows, kepVal: kepVal, pegawai: pegawai, hop: hop, status: status, labelNo: labelNo, namaBulan: namaBulan, B: B,
-    tlRows: tlRows, tlStatus: tlStatus, tlAsli: tlAsli, ev: ev, admin: admin, keluar: keluar, reload: muatUlang, toast: toast, openModal: openModal,
+    perangkat: perangkat, tlRows: tlRows, tlStatus: tlStatus, tlAsli: tlAsli, ev: ev, admin: admin, keluar: keluar, reload: muatUlang, toast: toast, openModal: openModal,
     idpRows: idpRows, inoRows: inoRows, kIsu: kIsu, kPihak: kPihak, kSasaran: kSasaran, JALUR: JALUR, KEL_IDP: KEL_IDP, TAHAP: TAHAP, judulNama: judulNama,
     kesegaran: kesegaran, perhatian: perhatian, perubahanTerakhir: perubahanTerakhir, sheetLink: sheetLink, openKualitas: openKualitas, cekKualitas: cekKualitas, ikon: ikon, PIC_DEF: PIC_DEF, renderTugas: renderTugas, muatUlang: muatUlang,
     kriRows: kriRows, kriAkhir: kriAkhir, kriStatus: kriStatus, kriFmt: kriFmt,
