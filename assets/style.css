@@ -2999,3 +2999,12 @@ body :is(.tbl, .etbl) > tr:first-child > th { background: var(--th-bg) !importan
 @keyframes rdCari{from{flex-basis:36px;width:36px;opacity:.5}to{flex-basis:300px;width:300px;opacity:1}}
 .lb-ins{order:3;display:inline-flex;gap:8px;align-items:center;font-size:13px}.lb-ins select{max-width:320px}
 .lb-ttdgb{order:5}.lb-ttdganti{cursor:pointer;color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+
+/* Perbaikan Berkelanjutan per PIC */
+.tl-bars { gap: 13px; }
+.tl-pic { display: grid; grid-template-columns: minmax(90px, 160px) minmax(0, 1fr) minmax(130px, auto); gap: 13px; align-items: center; font-size: 14px; }
+.tl-pic .t { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--line); gap: 2px; }
+.tl-pic .t i { display: block; height: 100%; }
+.tl-pic .num { text-align: right; white-space: nowrap; }
+.tl-pic .num small { color: var(--ink-3); font-weight: 400; font-size: 12px; }
+@media (max-width: 480px) { .tl-pic { grid-template-columns: minmax(0, 1fr) auto; } .tl-pic .t { grid-column: 1 / -1; grid-row: 2; } }
