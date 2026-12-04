@@ -73,6 +73,7 @@
     // permintaan pemilik: 30 Nov 2026 pemberitahuan pembaruan tidak muncul otomatis (tetap bisa dibuka dari menu)
     var hari = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); // tanggal WIB
     if (['2026-11-30'].indexOf(hari) >= 0) return;
+    if (!a.admin()) return;   // catatan rilis otomatis hanya untuk Admin (akun Lihat tetap bisa membuka dari menu)
     var lihat = null; try { lihat = localStorage.getItem('updl_versi'); } catch (x) { /* abaikan */ }
     var bandingV = function (a, b) { a = String(a || '0').split('.'); b = String(b || '0').split('.'); return (+a[0] - +b[0]) || ((+a[1] || 0) - (+b[1] || 0)); };
     if (lihat === KINI.v || parseFloat(lihat) >= 3 || bandingV(lihat, KINI.v) > 0) { try { localStorage.setItem('updl_versi', KINI.v); } catch (x) { /* abaikan */ } return; }

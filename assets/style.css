@@ -3058,3 +3058,9 @@ body :is(.tbl, .etbl) > tr:first-child > th { background: var(--th-bg) !importan
 .cp-pg { display: grid; gap: 5px; align-content: start; } .cp-pg b { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); }
 .cp-cek { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; cursor: pointer; } .cp-cek input { margin-top: 3px; accent-color: var(--accent); }
 .cp-pa { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .cp-pa .btn { padding: 5px 13px; font-size: 13px; }
+
+/* Menu samping: judul "Dashboard Kinerja" tetap di atas saat menu digulir */
+.sidenav .sn-brand { position: sticky; top: -16px; z-index: 2; margin: -16px -12px 6px; padding: 16px 18px 12px; background: var(--sheet); border-radius: 21px 21px 0 0; }
+html.glass .sidenav .sn-brand { background: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sidenav .sn-brand { background: #161d30; } }
+:root[data-theme="dark"] .sidenav .sn-brand { background: #161d30; }
