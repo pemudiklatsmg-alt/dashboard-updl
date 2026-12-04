@@ -65,7 +65,7 @@
     // komentar sama dalam satu kelas dihitung sekali (sama seperti data instruktur dari server)
     var tambah = function (c, t, kelas) { var x = o[c], key = c + '|' + kelas + '|' + t.toLowerCase(); if (lihat[key]) return; lihat[key] = 1; x.kom++; if (masukan(t)) x.m.push({ t: t, kelas: kelas }); };
     D.rows(S.data.tindaklanjut).forEach(function (r) {
-      var c = kat(r['Kategori Komentar']), t = s(r['Komentar']); if (!c || c === 'INS' || t.split(' ').length < 2 || !dalam(r['Tgl Mulai'])) return;
+      var c = kat(r['Kategori Komentar']), t = s(r['Komentar']); if (!c || c === 'INS' || t.split(' ').length < 2 || !dalam(r['Tgl Mulai'] || r['Tgl Selesai'])) return;
       tambah(c, t, s(r['Judul Diklat']) + (s(r['Angkatan']) ? ' · Angkatan ' + s(r['Angkatan']) : ''));
     });
     var E = S.data.eval && S.data.eval.instruktur;
