@@ -11,11 +11,12 @@
   function tahun(r) { return parseInt(r['Tahun'], 10) || null; }
   function isNc(r) { return /^NC/i.test(s(r['Jenis Temuan'])); }
   function mayor(r) { return /mayor/i.test(s(r['Jenis Temuan'])); }
-  function stat(r) { var t = s(r['Status']).toLowerCase(); return /selesai/.test(t) ? 'Selesai' : /verifikasi/.test(t) ? 'Menunggu Verifikasi' : /proses/.test(t) ? 'Proses' : 'Terbuka'; }
-  var KLS = { 'Selesai': 'good', 'Menunggu Verifikasi': 'warn', 'Proses': 'warn', 'Terbuka': 'bad' };
+  function stat(r) { var t = s(r['Status']).toLowerCase(); return /tidak\s*(di)?tindak\s*lanjut|tidak dilanjut/.test(t) ? 'Tidak Ditindaklanjuti' : /selesai/.test(t) ? 'Selesai' : /verifikasi/.test(t) ? 'Menunggu Verifikasi' : /proses/.test(t) ? 'Proses' : 'Terbuka'; }
+  var KLS = { 'Selesai': 'good', 'Menunggu Verifikasi': 'warn', 'Proses': 'warn', 'Terbuka': 'bad', 'Tidak Ditindaklanjuti': 'idle' };
   function tgl(v) { if (!v) return null; var m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return new Date(+m[1], m[2] - 1, +m[3]); m = String(v).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? new Date(+m[3], m[2] - 1, +m[1]) : null; }
   function fTgl(v) { var d = tgl(v); return d ? d.getDate() + ' ' + D.BLN3[d.getMonth()] + ' ' + d.getFullYear() : s(v); }
-  function lewat(r) { var t = tgl(r['Tenggat']), h = new Date(); h.setHours(0, 0, 0, 0); return !!t && stat(r) !== 'Selesai' && t < h; }
+  function lewat(r) { if (!isNc(r)) return false;   // OFI = saran, tidak punya tenggat wajib
+    var t = tgl(r['Tenggat']), h = new Date(); h.setHours(0, 0, 0, 0); return !!t && stat(r) !== 'Selesai' && t < h; }
   function sistem(r) { var t = s(r['Sistem Manajemen']).toUpperCase(); return SIS.filter(function (k) { return new RegExp('\\b' + k + '\\b').test(t); }); }
   function bagian(r) { return s(r['Bagian']).split(/[;,]/).map(function (x) { return x.trim(); }).filter(Boolean); }
   function tahunAda(R) { var o = {}; R.forEach(function (r) { var t = tahun(r); if (t) o[t] = 1; }); return Object.keys(o).map(Number).sort(function (a, b) { return b - a; }); }
@@ -84,10 +85,10 @@
 
     el.innerHTML = '<div class="chips ai-chips">' + TH.map(function (t) { return chip(t, t); }).join('') + (TH.length > 1 ? chip('semua', 'Semua tahun') : '') + '</div>' +
       '<div class="ai-tiles">' + tile(N.length, 'Ketidaksesuaian (NC)', N.length ? 'bad' : '', N.filter(mayor).length ? N.filter(mayor).length + ' mayor' : 'semua minor') +
-      tile(O.length, 'Peluang perbaikan (OFI)', '') +
+      tile(O.length, 'Peluang perbaikan (OFI)', '', O.length ? O.filter(function (r) { return stat(r) === 'Selesai'; }).length + ' ditindaklanjuti · tanpa tenggat' : '') +
       tile(N.length ? D.fmt(nSel / N.length * 100, 0) + '%' : '–', 'NC tuntas (efektif)', nSel === N.length ? 'good' : 'warn', nSel + ' dari ' + N.length) +
       tile(nVer, 'Menunggu verifikasi', nVer ? 'warn' : '') +
-      tile(nLw, 'Lewat tenggat', nLw ? 'bad' : 'good', nLw ? 'belum selesai' : 'aman') +
+      tile(nLw, 'NC lewat tenggat', nLw ? 'bad' : 'good', nLw ? 'belum selesai' : 'aman') +
       (sk !== null ? tile(D.fmt(sk, 2) + '%', 'Skor PP 50/2012 ' + thP, sk >= 85 ? 'good' : 'warn', dSkor) : '') + '</div>' +
       '<div class="ai-grid"><div class="ai-kol"><div class="sub-h">Per sistem manajemen · NC · OFI per tahun</div>' + tabSis +
       '<div class="sub-h">Temuan berulang · klausul sama di bagian yang sama</div>' + berulang + '</div>' +
@@ -100,16 +101,16 @@
     var R = semua().filter(function (r) { return st.th === 'semua' || tahun(r) === st.th; }), f = { j: '', s: '' };
     var opsi = function (id, a, lbl) { return '<select id="' + id + '" class="sel"><option value="">' + lbl + '</option>' + a.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select>'; };
     A().openModal('<div class="modal-h"><div><div class="desc">Audit Internal · ' + (st.th === 'semua' ? 'semua tahun' : st.th) + ' · ketuk baris untuk rincian</div><h3>Daftar Temuan Audit</h3></div><button class="btn" data-close>Tutup</button></div>' +
-      '<div class="ai-fil">' + opsi('aiJ', ['NC Minor', 'NC Mayor', 'OFI'], 'Semua jenis') + opsi('aiS', ['Terbuka', 'Proses', 'Menunggu Verifikasi', 'Selesai'], 'Semua status') + '<span class="desc" id="aiN"></span></div>' +
+      '<div class="ai-fil">' + opsi('aiJ', ['NC Minor', 'NC Mayor', 'OFI'], 'Semua jenis') + opsi('aiS', ['Terbuka', 'Proses', 'Menunggu Verifikasi', 'Selesai', 'Tidak Ditindaklanjuti'], 'Semua status') + '<span class="desc" id="aiN"></span></div>' +
       '<div class="tbl-wrap scroll m-gulir"><table class="tbl ai-t"><thead><tr><th>ID</th><th>Jenis</th><th>Bagian</th><th>Temuan</th><th>Klausul</th><th>Status</th></tr></thead><tbody id="aiT"></tbody></table></div>', 'wide');
     function isi() {
       var L = R.filter(function (r) { return (!f.j || s(r['Jenis Temuan']) === f.j) && (!f.s || stat(r) === f.s); });
       $('aiN').textContent = L.length + ' temuan';
       $('aiT').innerHTML = L.map(function (r, i) {
         var stt = stat(r), lw = lewat(r);
-        var rinci = [['Analisis penyebab', r['Analisis Penyebab']], ['Koreksi', r['Koreksi']], ['Tindakan korektif / action item', r['Tindakan Korektif / Action Item']], ['Bukti tindakan', r['Bukti Tindakan']], ['Tenggat', r['Tenggat'] ? fTgl(r['Tenggat']) : ''], ['Verifikasi', s(r['Hasil Verifikasi']) ? r['Hasil Verifikasi'] + (r['Tgl Verifikasi'] ? ' · ' + fTgl(r['Tgl Verifikasi']) : '') : ''], ['Auditor', r['Auditor']], ['Keterangan', r['Keterangan']]]
+        var rinci = [['Analisis penyebab', r['Analisis Penyebab']], ['Koreksi', r['Koreksi']], ['Tindakan korektif / action item', r['Tindakan Korektif / Action Item']], ['Bukti tindakan', r['Bukti Tindakan']], [isNc(r) ? 'Tenggat' : 'Target (OFI, tidak wajib)', r['Tenggat'] ? fTgl(r['Tenggat']) : ''], ['Verifikasi', s(r['Hasil Verifikasi']) ? r['Hasil Verifikasi'] + (r['Tgl Verifikasi'] ? ' · ' + fTgl(r['Tgl Verifikasi']) : '') : ''], ['Auditor', r['Auditor']], ['Keterangan', r['Keterangan']]]
           .filter(function (x) { return s(x[1]); }).map(function (x) { return '<div><b>' + x[0] + '</b><span>' + esc(s(x[1])) + '</span></div>'; }).join('');
-        return '<tr class="klik" data-ai-i="' + i + '"><td class="nw">' + esc(s(r['ID'])) + '</td><td><span class="pill ' + (isNc(r) ? 'bad' : 'idle') + '">' + esc(s(r['Jenis Temuan'])) + '</span></td><td>' + esc(s(r['Bagian'])) + '</td><td>' + esc(s(r['Uraian Temuan'])) + '</td><td class="ai-kl">' + esc(s(r['Standar & Klausul'])) + '</td><td><span class="pill ' + (lw ? 'bad' : KLS[stt]) + '">' + (lw ? 'Lewat tenggat' : stt) + '</span></td></tr>' +
+        return '<tr class="klik" data-ai-i="' + i + '"><td class="nw">' + esc(s(r['ID'])) + '</td><td><span class="pill ' + (isNc(r) ? 'bad' : 'idle') + '">' + esc(s(r['Jenis Temuan'])) + '</span></td><td>' + esc(s(r['Bagian'])) + '</td><td>' + esc(s(r['Uraian Temuan'])) + '</td><td class="ai-kl">' + esc(s(r['Standar & Klausul'])) + '</td><td><span class="pill ' + (lw ? 'bad' : !isNc(r) && stt === 'Terbuka' ? 'idle' : KLS[stt]) + '">' + (lw ? 'Lewat tenggat' : stt) + '</span></td></tr>' +
           '<tr class="ai-rinci" hidden><td colspan="6"><div class="ai-rg">' + rinci + '</div></td></tr>';
       }).join('') || '<tr><td colspan="6" class="desc">Tidak ada temuan untuk filter ini.</td></tr>';
     }
