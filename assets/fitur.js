@@ -265,11 +265,13 @@
 
   /* ---------- ringkasan login (Admin) ---------- */
   function tgl(iso) { var d = new Date(iso); return isNaN(d) ? '–' : d.toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
-  function grafik(h) {
-    var mx = Math.max.apply(null, h.map(function (x) { return x[1]; }).concat([1]));
-    return '<div class="lg-chart" role="img" aria-label="Jumlah login berhasil per hari, 30 hari terakhir">' + h.map(function (x) {
-      return '<i style="height:' + Math.max(x[1] ? 8 : 2, x[1] / mx * 100) + '%" class="' + (x[1] ? '' : 'nol') + '" title="' + esc(x[0] + ': ' + x[1] + ' login') + '"></i>';
-    }).join('') + '</div><div class="lg-ax"><span>' + esc(h[0] ? new Date(h[0][0] + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : '') + '</span><span>hari ini</span></div>';
+  function grafik(h) {   // angka di atas batang, tanggal di bawah (bulan ditulis di hari pertama & awal bulan)
+    var mx = Math.max.apply(null, h.map(function (x) { return x[1]; }).concat([1])), BL = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    return '<div class="lg-chart" role="img" aria-label="Jumlah login berhasil per hari, ' + h.length + ' hari terakhir">' + h.map(function (x, i) {
+      var d = new Date(x[0] + 'T00:00:00'), hr = isNaN(d) ? '' : d.getDate(), bl = !isNaN(d) && (i === 0 || hr === 1) ? ' ' + BL[d.getMonth()] : '';
+      return '<span class="lg-k' + (i % 2 ? ' ganjil' : '') + (bl ? ' bl' : '') + '" title="' + esc(x[0] + ': ' + x[1] + ' login') + '"><b class="lg-t"><em class="num">' + (x[1] || '') + '</em>' +
+        '<i style="height:' + Math.max(x[1] ? 6 : 2, x[1] / mx * 100) + '%" class="' + (x[1] ? '' : 'nol') + '"></i></b><small>' + hr + bl + '</small></span>';
+    }).join('') + '</div>';
   }
   function tampilLog(L) {
     var kepala = '<div class="modal-h"><div><div class="desc">Tab Log Login · ' + L.hari + ' hari terakhir · tidak mencatat password</div><h3>Ringkasan Login</h3></div><button class="btn" data-close>Tutup</button></div>';

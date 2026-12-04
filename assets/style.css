@@ -851,9 +851,16 @@ body.pres { padding-bottom: 90px; }
 body.pres .sheet { max-width: 1600px; }
 
 /* ---------- Ringkasan login ---------- */
-.lg-chart { display: flex; align-items: flex-end; gap: 2px; height: 70px; padding: 6px 0 0; }
-.lg-chart i { flex: 1 1 0; background: var(--bar); border-radius: 3px 3px 0 0; min-width: 0; }
-.lg-chart i.nol { background: var(--track); }
+.lg-chart { display: flex; align-items: stretch; gap: 3px; height: 128px; padding: 5px 0 0; margin-bottom: 8px; min-width: 0; max-width: 100%; overflow: hidden; }
+.lg-k { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: stretch; }
+.lg-t { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; padding-top: 15px; font-weight: inherit; }
+.lg-k em { font-style: normal; font-size: 11px; font-weight: 600; text-align: center; color: var(--ink-2); line-height: 1; padding-bottom: 3px; flex: none; }
+.lg-k i { display: block; background: var(--bar); border-radius: 3px 3px 0 0; flex: none; }
+.lg-k i.nol { background: var(--track); }
+.lg-k small { flex: none; height: 18px; padding-top: 4px; font-size: 10.5px; text-align: center; color: var(--ink-3); white-space: nowrap; font-family: var(--f-compact); overflow: hidden; }
+.lg-k.bl { position: relative; z-index: 1; } .lg-k.bl small { overflow: visible; }
+.lg-k.bl small { color: var(--ink-2); font-weight: 600; text-align: left; overflow: visible; }
+@media (max-width: 600px) { .lg-k.ganjil small, .lg-k.bl + .lg-k small, .lg-k.bl + .lg-k + .lg-k small { visibility: hidden; } .lg-k.bl small { visibility: visible; } .lg-k small { overflow: visible; } .lg-k em { font-size: 9px; } .lg-k small { font-size: 9.5px; } .lg-chart { gap: 2px; } }
 .lg-ax { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-3); font-family: var(--f-compact); margin: 2px 0 6px; }
 
 /* ---------- Cetak ringkasan 1 halaman (A4 mendatar) ---------- */
