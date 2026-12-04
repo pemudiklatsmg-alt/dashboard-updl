@@ -17,10 +17,12 @@
   var PILIH = [
     ['Kinerja Unit', [['bulanan', 'Capaian kinerja per bulan'], ['banding', 'Banding tahun lalu'], ['indikator', 'Indikator kinerja & kepatuhan']]],
     ['Maturity Level', [['maturity', 'Maturity Level proses bisnis']]],
-    ['Rekap Pembelajaran', [['ringkasan', 'Angka utama pembelajaran'], ['pemb-grafik', 'Grafik pembelajaran'], ['rendik-kat', 'Realisasi per kategori'], ['rendik-kal', 'Kalender pembelajaran'], ['rendik-biaya', 'Realisasi biaya'], ['rendik-mutu', 'Kualitas delivery']]],
+    ['Rekap Pembelajaran', [['ringkasan', 'Angka utama pembelajaran'], ['pemb-grafik', 'Grafik pembelajaran'], ['rendik-kat', 'Realisasi per kategori'], ['rendik-biaya', 'Realisasi biaya'], ['rendik-mutu', 'Kualitas delivery']]],
+    ['Kalender Akademik', [['rendik-kal', 'Kalender akademik (jadwal pembelajaran)']]],
     ['Evaluasi Pembelajaran', [['evaluasi', 'Angka evaluasi L1–ROTI'], ['eval-grafik', 'Grafik evaluasi & butir kepuasan']]],
     ['Perbaikan Berkelanjutan', [['perbaikan', 'Status tindak lanjut & per PIC'], ['masukan', 'Ringkasan masukan peserta'], ['audit', 'Audit internal']]],
-    ['SDM & Inovasi', [['pengembangan', 'Pengembangan pegawai & inovasi']]],
+    ['Pengembangan Pegawai', [['idp', 'Pengembangan pegawai (IDP)']]],
+    ['Inovasi', [['inovasi', 'Pengembangan inovasi']]],
     ['Risiko & Mutu', [['isu', 'Isu & pihak berkepentingan'], ['risiko', 'Peta risiko'], ['kri', 'Key Risk Indicator'], ['fraud', 'Risiko fraud (FRA)']]]
   ];
   var KUNCI_PILIH = 'updl.cetakPilih';
@@ -38,7 +40,8 @@
     Array.prototype.forEach.call(c.querySelectorAll('[hidden]'), function (x) { if (!x.closest('.modal')) x.hidden = false; });
     return c;
   }
-  function sec(k) { return document.querySelector('main [data-bagian="' + k + '"]'); }
+  var PANEL = { idp: 'idpBody', inovasi: 'inoBody' };   // bagian yang berbagi satu baris: ambil panelnya saja
+  function sec(k) { if (PANEL[k]) { var b = document.getElementById(PANEL[k]); return b && b.closest('.panel'); } return document.querySelector('main [data-bagian="' + k + '"]'); }
   function kop(judul) {
     var S = A.S, m = S.data.meta || {};
     return '<div class="cp-kop"><span class="pln-logo cp-pln"><img src="assets/pln.png" alt="Logo PLN"></span>' +
