@@ -3071,3 +3071,8 @@ body :is(.tbl, .etbl) > tr:first-child > th { background: var(--th-bg) !importan
 html.glass .sidenav .sn-brand { background: #fff; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sidenav .sn-brand { background: #161d30; } }
 :root[data-theme="dark"] .sidenav .sn-brand { background: #161d30; }
+
+/* Batang/isi grafik "belum tercapai" memakai merah yang dilembutkan (tampil pink), sama dengan grafik tren Ringkasan.
+   Teks & badge status tetap merah penuh agar tetap terbaca. */
+:is(.t, .ind-bar, .se-bar, .tl-pic .t, .tl-mini, .bars, .legend, .gx-hb, .km-bar) i:is([style*="background:var(--bad)"], [style*="background: var(--bad)"]),
+.ml-bar i.under, .kep-12 i.bad, .m12 span.bad i, .tl-mini .bad, .rgk-tile.bad .rgk-s i, .kepm-leg i.bad, .kepm-n i.bad, .se-t span i[style*="var(--bad)"] { opacity: .55 !important; }
