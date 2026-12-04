@@ -13,7 +13,19 @@
     { k: ['pengembangan'], n: 'Pengembangan Pegawai & Inovasi' }, { k: ['isu'], n: 'Isu & Pihak Berkepentingan' },
     { k: ['risiko'], n: 'Peta Risiko' }, { k: ['kri'], n: 'Key Risk Indicator' }, { k: ['fraud'], n: 'Risiko Fraud (FRA)' }
   ];
-  var TAB = { kinerja: ['bulanan', 'banding', 'indikator'], maturity: ['maturity'], pembelajaran: ['ringkasan', 'pemb-grafik'], evaluasi: ['evaluasi', 'eval-grafik'], perbaikan: ['perbaikan', 'masukan', 'audit'], sdm: ['pengembangan'], risiko: ['isu', 'risiko', 'kri', 'fraud'] };
+  /* pilihan "Pilih bagian sendiri": [menu, [[kunci data-bagian, nama]]] */
+  var PILIH = [
+    ['Kinerja Unit', [['bulanan', 'Capaian kinerja per bulan'], ['banding', 'Banding tahun lalu'], ['indikator', 'Indikator kinerja & kepatuhan']]],
+    ['Maturity Level', [['maturity', 'Maturity Level proses bisnis']]],
+    ['Rekap Pembelajaran', [['ringkasan', 'Angka utama pembelajaran'], ['pemb-grafik', 'Grafik pembelajaran'], ['rendik-kat', 'Realisasi per kategori'], ['rendik-kal', 'Kalender pembelajaran'], ['rendik-biaya', 'Realisasi biaya'], ['rendik-mutu', 'Kualitas delivery']]],
+    ['Evaluasi Pembelajaran', [['evaluasi', 'Angka evaluasi L1–ROTI'], ['eval-grafik', 'Grafik evaluasi & butir kepuasan']]],
+    ['Perbaikan Berkelanjutan', [['perbaikan', 'Status tindak lanjut & per PIC'], ['masukan', 'Ringkasan masukan peserta'], ['audit', 'Audit internal']]],
+    ['SDM & Inovasi', [['pengembangan', 'Pengembangan pegawai & inovasi']]],
+    ['Risiko & Mutu', [['isu', 'Isu & pihak berkepentingan'], ['risiko', 'Peta risiko'], ['kri', 'Key Risk Indicator'], ['fraud', 'Risiko fraud (FRA)']]]
+  ];
+  var KUNCI_PILIH = 'updl.cetakPilih';
+  function bacaPilih() { try { var v = JSON.parse(localStorage.getItem(KUNCI_PILIH) || 'null'); return v && v.length ? v : null; } catch (e) { return null; } }
+  var TAB = { kinerja: ['bulanan', 'banding', 'indikator'], maturity: ['maturity'], pembelajaran: ['ringkasan', 'pemb-grafik', 'rendik-kat', 'rendik-kal', 'rendik-biaya', 'rendik-mutu'], evaluasi: ['evaluasi', 'eval-grafik'], perbaikan: ['perbaikan', 'masukan', 'audit'], sdm: ['pengembangan'], risiko: ['isu', 'risiko', 'kri', 'fraud'] };
 
   function salin(el) {
     var c = el.cloneNode(true); c.hidden = false;
@@ -115,6 +127,12 @@
     var w = $('cetakWrap'); w.innerHTML = '';
     var bag = [];
     if (jenis === 'ringkas') bag.push(halRingkas());
+    else if (jenis === 'pilih') {   // bagian yang dicentang, dikelompokkan per menu
+      var dipilih = bacaPilih() || [];
+      if (dipilih.indexOf('rgk') >= 0) bag.push(halRingkas());
+      PILIH.forEach(function (g) { var ks = g[1].map(function (x) { return x[0]; }).filter(function (k) { return dipilih.indexOf(k) >= 0; }); if (ks.length) { var p = halBagian({ k: ks, n: g[0] }); if (p) bag.push(p); } });
+      if (!bag.length) bag.push(halRingkas());
+    }
     else if (jenis === 'lengkap') { bag.push(halRingkas()); BAG.forEach(function (b) { if (b.k[0] !== 'bulanan') { var p = halBagian(b); if (p) bag.push(p); } }); }
     else {
       var t = A.S.vt || 'semua';
@@ -124,7 +142,7 @@
     }
     // tabel: thead (kop) & tfoot (sumber) diulang browser di setiap halaman; topik berikutnya langsung menyambung di bawahnya
     var kopEl = bag[0].querySelector('.cp-kop').cloneNode(true), judulKop = kopEl.querySelector('div > span');
-    if (judulKop) judulKop.textContent = jenis === 'ringkas' ? 'Laporan ringkas' : jenis === 'lengkap' ? 'Laporan lengkap' : 'Laporan bagian terpilih';
+    if (judulKop) judulKop.textContent = jenis === 'ringkas' ? 'Laporan ringkas' : jenis === 'pilih' ? 'Laporan bagian terpilih' : jenis === 'lengkap' ? 'Laporan lengkap' : 'Laporan bagian terpilih';
     var tb = document.createElement('table'); tb.className = 'cp-doc';
     tb.innerHTML = '<thead><tr><td><div class="cp-atas"></div></td></tr></thead><tbody><tr><td class="cp-td"></td></tr></tbody>' +
       '<tfoot><tr><td><div class="cp-bawah">Sumber: Konman, Rendiklat, MLI Probis, dan Profil Risiko · ' + jejak() + '</div></td></tr></tfoot>';
@@ -158,6 +176,26 @@
     setTimeout(function () { window.print(); }, 120);
     return n;
   }
+  function daftarPilih() {
+    var on = bacaPilih() || [], cek = function (k, n) { return '<label class="cp-cek"><input type="checkbox" data-cppilih value="' + k + '"' + (on.indexOf(k) >= 0 ? ' checked' : '') + '> ' + esc(n) + '</label>'; };
+    return '<div class="cp-pilih" id="cpPilih" hidden><div class="cp-pg"><b>Ringkasan</b>' + cek('rgk', 'Halaman ringkas (capaian & angka kunci)') + '</div>' +
+      PILIH.map(function (g) { return '<div class="cp-pg"><b>' + esc(g[0]) + '</b>' + g[1].map(function (x) { return cek(x[0], x[1]); }).join('') + '</div>'; }).join('') +
+      '<div class="cp-pa"><button type="button" class="btn" data-cpsemua="1">Pilih semua</button><button type="button" class="btn" data-cpsemua="0">Kosongkan</button><span class="desc" id="cpJml"></span></div></div>';
+  }
+  function simpanPilih() {
+    var v = Array.prototype.map.call(document.querySelectorAll('[data-cppilih]:checked'), function (x) { return x.value; });
+    try { localStorage.setItem(KUNCI_PILIH, JSON.stringify(v)); } catch (e) { /* abaikan */ }
+    var j = document.getElementById('cpJml'); if (j) j.textContent = v.length ? v.length + ' bagian dipilih' : 'Belum ada bagian dipilih';
+    var g = document.getElementById('cpGo'), r = document.querySelector('input[name="cpJenis"]:checked');
+    if (g && r && r.value === 'pilih') g.disabled = !v.length;
+    return v;
+  }
+  document.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('[data-cppilih]')) simpanPilih(); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-cpsemua]'); if (!b) return;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cppilih]'), function (x) { x.checked = b.getAttribute('data-cpsemua') === '1'; });
+    simpanPilih();
+  });
   function openCetak() {
     if (!A.S.data) return;
     var nama = { semua: 'Semua bagian', ringkasan: 'Ringkasan', kinerja: 'Kinerja Unit', maturity: 'Maturity Level', pembelajaran: 'Rekap Pembelajaran', evaluasi: 'Evaluasi', perbaikan: 'Perbaikan Berkelanjutan', sdm: 'SDM & Inovasi', risiko: 'Risiko & Mutu', tugas: 'Tugas Tim EPMK' }[A.S.vt || 'semua'];
@@ -165,7 +203,8 @@
     A.openModal('<div class="modal-h"><div><div class="desc">A4 tegak · ' + A.namaBulan(A.S.bulan) + ' ' + A.S.tahun + '</div><h3>Unduh / Cetak</h3></div><button class="btn" data-close>Tutup</button></div>' +
       '<div class="cp-opts">' + pil('ringkas', 'Ringkas 1 halaman', 'Capaian, tren, 6 angka kunci, ' + (A.admin() ? 'perlu perhatian, ' : '') + 'indikator di bawah target. Cocok untuk pimpinan.', true) +
       pil('lengkap', 'Lengkap per bagian', 'Halaman ringkas + tiap bagian; bagian pendek digabung agar tidak ada ruang kosong. Cocok untuk arsip & rapat.') +
-      pil('ini', 'Halaman yang sedang dibuka', 'Hanya bagian: ' + esc(nama) + '.') + (A.admin() ? pil('excel', 'Excel (data)', 'Tabel angka per bagian, satu sheet per pilihan. Cocok untuk diolah lagi.') : '') + '</div>' + (window.DashLap && A.admin() ? DashLap.opsiHtml('cp') : '') +
+      pil('ini', 'Halaman yang sedang dibuka', 'Hanya bagian: ' + esc(nama) + '.') +
+      pil('pilih', 'Pilih bagian sendiri', 'Centang bagian yang mau dicetak, mis. hanya Audit internal atau Realisasi per kategori.') + daftarPilih() + (A.admin() ? pil('excel', 'Excel (data)', 'Tabel angka per bagian, satu sheet per pilihan. Cocok untuk diolah lagi.') : '') + '</div>' + (window.DashLap && A.admin() ? DashLap.opsiHtml('cp') : '') +
       '<div class="cp-aksi"><button class="btn primary" type="button" id="cpGo">Cetak / Simpan PDF</button></div>' +
       '<p class="note">Di jendela cetak, pilih <b>Simpan sebagai PDF</b> (Safari: tombol PDF di kiri bawah → Simpan sebagai PDF). Agar lebih rapi, matikan pilihan <b>Header dan footer</b> bila tersedia.' + (A.admin() ? '' : ' Setiap halaman diberi keterangan akun & waktu cetak, dan unduhan tercatat di riwayat login.') + '</p>', 'cetak');
   }
@@ -175,6 +214,8 @@
     var x = e.target.value === 'excel', g = document.getElementById('cpGo'), m = g && g.closest('.modal');
     if (g) g.textContent = x ? 'Lanjut pilih isi Excel →' : 'Cetak / Simpan PDF';
     if (m) Array.prototype.forEach.call(m.querySelectorAll('.cp-opts ~ *:not(.cp-aksi)'), function (n) { n.hidden = x; });
+    var pp = document.getElementById('cpPilih'); if (pp) pp.hidden = e.target.value !== 'pilih';
+    if (e.target.value === 'pilih') simpanPilih(); else if (g) g.disabled = false;
   });
   document.addEventListener('click', function (e) {
     var g = e.target.closest && e.target.closest('#cpGo'); if (!g) return;

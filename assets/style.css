@@ -3052,3 +3052,9 @@ body :is(.tbl, .etbl) > tr:first-child > th { background: var(--th-bg) !importan
 .se-t small { font-size: 12px; color: var(--ink-3); padding-left: 14px; }
 @media (max-width: 600px) { .se-wrap { grid-template-columns: minmax(0, 1fr); gap: 13px; } .se-hero { border-right: 0; padding-right: 0; grid-template-columns: auto 1fr; column-gap: 8px; align-items: baseline; } .se-hero small { grid-column: 1 / -1; } }
 .km-cetak { margin-top: 13px; break-inside: avoid-page; } .km-cetak h3 { font-size: 15px; margin: 0 0 5px; color: var(--ink); }
+
+/* Unduh / Cetak: pilih bagian sendiri */
+.cp-pilih { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 13px 21px; padding: 13px 21px; margin: -3px 0 5px; border: 1px solid var(--line); border-radius: 13px; }
+.cp-pg { display: grid; gap: 5px; align-content: start; } .cp-pg b { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); }
+.cp-cek { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; cursor: pointer; } .cp-cek input { margin-top: 3px; accent-color: var(--accent); }
+.cp-pa { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .cp-pa .btn { padding: 5px 13px; font-size: 13px; }
