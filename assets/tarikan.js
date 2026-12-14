@@ -9,7 +9,8 @@
     { k: 'kepuasan', nama: 'Kepuasan EL1 per jadwal', ciri: ['Kode Judul', 'P.Isi', 'Ins-Eng-1 of 2'], judul: 'Judul Pembelajaran', tgl: 'Tgl Mulai' },
     { k: 'ksa', nama: 'KSA EL2 (per peserta)', ciri: ['id_penjadwalan', 'NIP', 'Kelulusan'], judul: 'Nama Judul', tgl: 'R.Tgl_Mulai', orang: 'Nama' },
     { k: 'cc', nama: 'Confidence & Commitment EL2', ciri: ['Jadwal ID', 'Confidence Level'], judul: 'Judul', tgl: 'Tgl Mulai' },
-    { k: 'sert', nama: 'Sertifikat', ciri: ['Jadwal ID', 'NIP', 'Nomor Sertifikat'], judul: 'Nama Diklat', tgl: 'Tgl.Mulai', orang: 'Nama' }
+    { k: 'sert', nama: 'Sertifikat', ciri: ['Jadwal ID', 'NIP', 'Nomor Sertifikat'], judul: 'Nama Diklat', tgl: 'Tgl.Mulai', orang: 'Nama' },
+    { k: 'komentar', nama: 'Komentar EL1', ciri: ['Kode Diklat', 'Komentar', 'Kategori Komentar'], judul: 'Judul Diklat', tgl: 'Tgl Mulai', orang: 'Komentar' }
   ];
   var PAKET = 1500;   // baris per kiriman ke spreadsheet
   var berkas = [];    // hasil analisis per file
@@ -20,6 +21,11 @@
     if (/^-?\d+([.,]\d+)?$/.test(t) && !/^0\d/.test(t)) return String(Math.round(Number(t.replace(',', '.')) * 1e6) / 1e6);
     var m = t.match(/^(\d{4}-\d{2}-\d{2})([ T]00:00(:00)?(\.0+)?)?$/); if (m) return m[1];
     return t;
+  }
+  function kunciTambah(x) {   // HARUS sama dengan kunciTambah_ di Code.gs
+    var t = nSel(x), m = t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+    if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+    return t.toLowerCase();
   }
   function hashTeks(t) {   // HARUS sama dengan hashTeks_ di Code.gs
     var a = 0x811c9dc5, b = 5381;
@@ -58,25 +64,34 @@
   function analisis(f) {
     return bacaFile(f).then(function (sheets) {
       var K = kenali(sheets);
-      if (!K) throw new Error('Jenis data tidak dikenali. Pastikan ini file tarikan HXMS (EL1 per jadwal, Instruktur EL1, KSA EL2, EL2 resume, atau Sertifikat) dan judul kolom tidak diubah.');
+      if (!K) throw new Error('Jenis data tidak dikenali. Pastikan ini file tarikan HXMS (EL1 per jadwal, Komentar EL1, Instruktur EL1, KSA EL2, EL2 resume, atau Sertifikat) dan judul kolom tidak diubah.');
       var s = D.sesi(); if (!s) throw new Error('Sesi berakhir. Silakan masuk lagi.');
       return D.api({ aksi: 'imporCek', token: s.token, jenis: K.j.k, head: K.head }).then(function (c) {
         var kI = c.kunci.map(function (k) { return kol(K.head, k); }), cI = c.kolom.map(function (k) { return K.head.indexOf(k); });
         var tI = kol(K.head, K.j.tgl), jI = kol(K.head, K.j.judul), oI = K.j.orang ? kol(K.head, K.j.orang) : -1;
-        var lihat = {}, baru = [], ubah = [], sama = 0, kosong = 0, dobelFile = 0, nyelip = 0;
-        K.rows.forEach(function (r) {
+        var lihat = {}, baru = [], ubah = [], sama = 0, kosong = 0, dobelFile = 0, selipan = 0, ke = {};
+        var tandai = function (x) { var t = kunciTambah(x.r[tI]); if (c.tglMaks && /^\d{4}-/.test(t) && t < c.tglMaks) { x.sel = 1; selipan++; } };
+        if (c.mode === 'tambah') K.rows.forEach(function (r) {   // hanya menambah: kunci boleh kembar, dihitung kemunculannya
+          if (!r.some(function (x) { return String(x).trim(); })) return;
+          var key = kI.map(function (i) { return kunciTambah(r[i]); }).join('|');
+          if (!key.replace(/\|/g, '')) { kosong++; return; }
+          var n = ke[key] || 0; ke[key] = n + 1;
+          if (n < (c.jml[key] || 0)) { sama++; return; }
+          var x = { r: r.concat([n]), key: key }; baru.push(x); tandai(x);
+        });
+        else K.rows.forEach(function (r) {
           if (!r.some(function (x) { return String(x).trim(); })) return;
           var key = kI.map(function (i) { return nSel(r[i]); }).join('|');
           if (!key.replace(/\|/g, '')) { kosong++; return; }
           if (lihat[key]) { dobelFile++; lihat[key].r = r; return; }   // kunci sama di file: baris terakhir dipakai
           var h = hashTeks(cI.map(function (i) { return nSel(r[i]); }).join('␟')), x = { r: r, key: key };
           lihat[key] = x;
-          if (!(key in c.sidik)) { baru.push(x); var t = nSel(r[tI]); if (c.tglMaks && t && t < c.tglMaks) { x.nyelip = 1; nyelip++; } }
+          if (!(key in c.sidik)) { baru.push(x); tandai(x); }
           else if (c.sidik[key] !== h) ubah.push(x); else sama++;
         });
-        var info = function (x) { var t = nSel(x.r[tI]); return { j: String(x.r[jI] || '').trim(), t: t, o: oI >= 0 ? String(x.r[oI] || '').trim() : '', n: x.nyelip }; };
-        return { nama: f.name, j: K.j, c: c, head: K.head, baru: baru, ubah: ubah, sama: sama, kosong: kosong, dobelFile: dobelFile, nyelip: nyelip,
-          contohBaru: baru.slice().sort(function (a, b) { return (b.nyelip || 0) - (a.nyelip || 0); }).slice(0, 8).map(info), contohUbah: ubah.slice(0, 5).map(info) };
+        var info = function (x) { var t = nSel(x.r[tI]); return { j: String(x.r[jI] || '').trim(), t: t, o: oI >= 0 ? String(x.r[oI] || '').trim() : '', n: x.sel }; };
+        return { nama: f.name, j: K.j, c: c, head: K.head, baru: baru, ubah: ubah, sama: sama, kosong: kosong, dobelFile: dobelFile, selipan: selipan,
+          contohBaru: baru.slice().sort(function (a, b) { return (b.sel || 0) - (a.sel || 0); }).slice(0, 8).map(info), contohUbah: ubah.slice(0, 5).map(info) };
       });
     });
   }
@@ -87,9 +102,10 @@
     var c = b.c, jml = b.baru.length + b.ubah.length;
     return '<div class="tk-k" data-i="' + i + '"><div class="tk-h"><div><b>' + esc(b.nama) + '</b><small>' + esc(b.j.nama) + ' → tab <b>' + esc(c.tab) + '</b> · ' + D.fmt(c.n, 0) + ' baris tersimpan</small></div>' +
       '<button type="button" class="btn" data-tkhapus="' + i + '" aria-label="Hapus file ini dari daftar">✕</button></div>' +
-      '<div class="tk-n"><span class="good"><b class="num">' + D.fmt(b.baru.length, 0) + '</b>baris baru</span><span class="warn"><b class="num">' + D.fmt(b.ubah.length, 0) + '</b>berubah</span><span><b class="num">' + D.fmt(b.sama, 0) + '</b>sudah sama</span></div>' +
-      (b.nyelip ? '<p class="tk-cat"><b>' + D.fmt(b.nyelip, 0) + ' baris baru bertanggal di tengah data lama</b> (sebelum ' + esc(tgl(c.tglMaks)) + ') — ikut dimasukkan, tidak dobel.</p>' : '') +
-      (b.contohBaru.length ? '<details' + (b.baru.length <= 8 ? ' open' : '') + '><summary>Contoh baris baru</summary><ul>' + b.contohBaru.map(function (x) { return '<li>' + (x.n ? '<em class="tk-sl">nyelip</em> ' : '') + esc(x.j || '–') + (x.o ? ' · ' + esc(x.o) : '') + ' <small>' + esc(tgl(x.t)) + '</small></li>'; }).join('') + (b.baru.length > 8 ? '<li class="desc">dan ' + D.fmt(b.baru.length - 8, 0) + ' baris lain</li>' : '') + '</ul></details>' : '') +
+      '<div class="tk-n"><span class="good"><b class="num">' + D.fmt(b.baru.length, 0) + '</b>baris baru</span>' + (c.mode === 'tambah' ? '' : '<span class="warn"><b class="num">' + D.fmt(b.ubah.length, 0) + '</b>berubah</span>') + '<span><b class="num">' + D.fmt(b.sama, 0) + '</b>sudah sama</span></div>' +
+      (b.selipan ? '<p class="tk-cat"><b>' + D.fmt(b.selipan, 0) + ' baris selipan</b>: baris baru yang tanggalnya di tengah data lama (sebelum ' + esc(tgl(c.tglMaks)) + ') — ikut dimasukkan, tidak dobel.</p>' : '') +
+      (c.mode === 'tambah' ? '<p class="tk-cat desc">Komentar hanya ditambahkan; PIC, Status, dan Keterangan yang sudah diisi tim tidak diubah. PIC & Status baris baru diisi otomatis (bisa diganti).</p>' : '') +
+      (b.contohBaru.length ? '<details' + (b.baru.length <= 8 ? ' open' : '') + '><summary>Contoh baris baru</summary><ul>' + b.contohBaru.map(function (x) { return '<li>' + (x.n ? '<em class="tk-sl">selipan</em> ' : '') + esc(x.j || '–') + (x.o ? ' · ' + esc(x.o) : '') + ' <small>' + esc(tgl(x.t)) + '</small></li>'; }).join('') + (b.baru.length > 8 ? '<li class="desc">dan ' + D.fmt(b.baru.length - 8, 0) + ' baris lain</li>' : '') + '</ul></details>' : '') +
       (b.contohUbah.length ? '<details><summary>Contoh baris yang berubah (mis. jumlah pengisi / status bertambah)</summary><ul>' + b.contohUbah.map(function (x) { return '<li>' + esc(x.j || '–') + (x.o ? ' · ' + esc(x.o) : '') + ' <small>' + esc(tgl(x.t)) + '</small></li>'; }).join('') + (b.ubah.length > 5 ? '<li class="desc">dan ' + D.fmt(b.ubah.length - 5, 0) + ' baris lain</li>' : '') + '</ul></details>' : '') +
       ((b.dobelFile || b.kosong || c.dobel || c.kurang.length) ? '<p class="tk-cat desc">' + [
         b.dobelFile ? b.dobelFile + ' baris kembar di file (dipakai yang terakhir)' : '',

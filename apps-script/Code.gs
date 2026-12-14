@@ -28,7 +28,7 @@
  * ==========================================================================
  */
 
-var VERSI = 17;   // 17: unggah file tarikan HXMS (impor tanpa dobel, baris baru/berubah saja); 16: catat unduh/cetak PDF dashboard (akun Lihat boleh cetak); 15: data instruktur + NIP, unit, durasi mengajar, komentar (laporan kinerja instruktur); 14: Rekap L3 per peserta (Unit, Judul Pembelajaran, Angkatan, Nama Peserta, Skor Evaluasi, Tanggal Evaluasi); 13: penanda notulen diubah setelah Final; 12: notulensi rapat (tab Notulen & Notulen Isi)
+var VERSI = 18;   // 18: unggah komentar EL1 ke Perbaikan Berkelanjutan (hanya menambah); 17: unggah file tarikan HXMS (impor tanpa dobel, baris baru/berubah saja); 16: catat unduh/cetak PDF dashboard (akun Lihat boleh cetak); 15: data instruktur + NIP, unit, durasi mengajar, komentar (laporan kinerja instruktur); 14: Rekap L3 per peserta (Unit, Judul Pembelajaran, Angkatan, Nama Peserta, Skor Evaluasi, Tanggal Evaluasi); 13: penanda notulen diubah setelah Final; 12: notulensi rapat (tab Notulen & Notulen Isi)
 var BULAN_ = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
 
 var TAB = {
@@ -2261,14 +2261,59 @@ function hapusNotulen_(id, user) {
 /* ================= Unggah file tarikan HXMS =================
    File tarikan (Excel/CSV) dibaca di browser. imporCek_ mengirim "sidik" (kunci → hash isi) tiap baris yang sudah ada,
    browser menghitung baris baru / berubah, lalu impor_ menulis HANYA baris itu: baris lama dicocokkan lewat kunci
-   (bukan posisi), jadi data yang "nyelip" di tengah tanggal tetap masuk sekali dan tidak dobel. */
+   (bukan posisi), jadi data selipan (tanggalnya di tengah data lama) tetap masuk sekali dan tidak dobel. */
 var IMPOR_ = {
   kepuasan: { tab: 'KEPUASAN', nama: 'Kepuasan EL1 per jadwal', kunci: ['Kode Judul', 'Angkatan', 'Tgl Mulai'], tgl: 'Tgl Mulai' },
   instruktur: { tab: 'INSTRUKTUR', nama: 'Instruktur EL1', kunci: ['NIP', 'Kode Diklat', 'Angkatan', 'Tgl Mulai'], tgl: 'Tgl Mulai' },
   ksa: { tab: 'KSA', nama: 'KSA EL2 (per peserta)', kunci: ['id_penjadwalan', 'NIP'], tgl: 'R.Tgl_Mulai' },
   cc: { tab: 'CC', nama: 'Confidence & Commitment EL2', kunci: ['Jadwal ID'], tgl: 'Tgl Mulai' },
-  sert: { tab: 'SERT', nama: 'Sertifikat', kunci: ['Jadwal ID', 'NIP'], tgl: 'Tgl.Mulai' }
+  sert: { tab: 'SERT', nama: 'Sertifikat', kunci: ['Jadwal ID', 'NIP'], tgl: 'Tgl.Mulai' },
+  // Komentar EL1: hanya MENAMBAH baris (PIC/Status/Keterangan isian tim tidak disentuh). Komentar yang sama boleh muncul
+  // beberapa kali dalam satu kelas (peserta berbeda), jadi dicocokkan lewat jumlah kemunculan per kunci.
+  komentar: { tab: 'TINDAKLANJUT', nama: 'Komentar EL1', kunci: ['Kode Diklat', 'Angkatan', 'Tgl Mulai', 'Kategori Komentar', 'Komentar'], tgl: 'Tgl Mulai', tambah: true, sumber: 'Evaluasi Level 1' }
 };
+function kunciTambah_(x) {   // bentuk kunci untuk mode tambah: tanggal d/m/y → y-m-d, teks huruf kecil (sama dengan tarikan.js)
+  var t = nSel_(x), m = t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+  if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+  return t.toLowerCase();
+}
+function imporBacaTambah_(P) {   // jumlah kemunculan tiap kunci di tab (hanya baris bersumber sama)
+  var n = P.sh.getLastRow() - 1, v = n > 0 ? P.sh.getRange(2, 1, n, P.head.length).getValues() : [];
+  var cS = P.head.indexOf('Sumber'), re = new RegExp(P.J.sumber.replace(/ /g, '\\s*'), 'i'), jml = {}, tglMaks = '';
+  v.forEach(function (r) {
+    if (cS >= 0 && teks_(r[cS]) && !re.test(teks_(r[cS]))) return;
+    var k = P.kT.map(function (c) { return kunciTambah_(r[c]); }).join('|'); if (!k.replace(/\|/g, '')) return;
+    jml[k] = (jml[k] || 0) + 1;
+    var t = P.tglT >= 0 ? kunciTambah_(r[P.tglT]) : ''; if (/^\d{4}-\d{2}-\d{2}$/.test(t) && t > tglMaks) tglMaks = t;
+  });
+  return { jml: jml, tglMaks: tglMaks, n: v.length };
+}
+function imporTambah_(P, headFile, rows, akhir, user, ringkas) {
+  var B = imporBacaTambah_(P), H = P.head, baru = [], hit = {}, iK = headFile.length;
+  var cKom = H.indexOf('Komentar'), cKat = H.indexOf('Kategori Komentar'), cS = H.indexOf('Sumber'), cP = H.indexOf('PIC'), cSt = H.indexOf('Status');
+  rows.forEach(function (r) {
+    var k = P.kF.map(function (c) { return kunciTambah_(r[c]); }).join('|'); if (!k.replace(/\|/g, '')) return;
+    var ke = Number(r[iK]) || 0; if (ke < (B.jml[k] || 0)) return;   // sudah ada
+    B.jml[k] = ke + 1;
+    var x = H.map(function () { return ''; }); P.kol.forEach(function (c) { x[c[0]] = imporNilai_(r[c[1]]); });
+    if (cS >= 0 && !teks_(x[cS])) x[cS] = P.J.sumber;
+    if (cKom >= 0 && (cP >= 0 && !teks_(x[cP]) || cSt >= 0 && !teks_(x[cSt]))) {
+      var f = klasKomentar_(x[cKom], cKat >= 0 ? x[cKat] : '');
+      if (cP >= 0 && !teks_(x[cP])) x[cP] = f.pic;
+      if (cSt >= 0 && !teks_(x[cSt])) { x[cSt] = f.st; hit[f.st] = (hit[f.st] || 0) + 1; }
+    }
+    baru.push(x);
+  });
+  if (baru.length) P.sh.getRange(barisBaru_(P.sh), 1, baru.length, H.length).setValues(baru);
+  SpreadsheetApp.flush();
+  var tambahan = Object.keys(hit).length ? 'Status otomatis: ' + Object.keys(hit).map(function (s) { return s + ' ' + hit[s]; }).join(', ') + '.' : '';
+  if (akhir) {
+    tandaiUbah_(P.sh.getName());
+    catatUbah_(user, 'dashboard', P.sh.getName(), 'Unggah tarikan HXMS', String(ringkas || '').slice(0, 300));
+    PropertiesService.getScriptProperties().setProperties({ CACHE_EPOCH: String(Date.now()) });
+  }
+  return { ok: true, baru: baru.length, ubah: 0, tab: P.sh.getName(), tambahan: tambahan };
+}
 function nKol_(x) { return String(x || '').toLowerCase().replace(/0f/g, 'of').replace(/[^a-z0-9]/g, ''); }
 function nSel_(v) {   // bentuk baku satu sel: sama untuk nilai di sheet maupun di file
   if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
@@ -2304,7 +2349,11 @@ function imporBaca_(P) {
   return { v: v, peta: peta, sidik: sidik, tglMaks: tglMaks, dobel: dobel };
 }
 function imporCek_(jenis, headFile) {
-  var P = imporPeta_(jenis, headFile), B = imporBaca_(P), adaF = P.kol.map(function (x) { return x[1]; });
+  var P = imporPeta_(jenis, headFile);
+  if (P.J.tambah) { var T = imporBacaTambah_(P), adaT = P.kol.map(function (x) { return x[1]; });
+    return { ok: true, mode: 'tambah', tab: P.sh.getName(), nama: P.J.nama, kunci: P.J.kunci, tgl: P.J.tgl, kolom: P.kol.map(function (x) { return headFile[x[1]]; }),
+      lebih: headFile.filter(function (h, j) { return h && adaT.indexOf(j) < 0; }), kurang: [], n: T.n, dobel: 0, tglMaks: T.tglMaks, jml: T.jml }; }
+  var B = imporBaca_(P), adaF = P.kol.map(function (x) { return x[1]; });
   return { ok: true, tab: P.sh.getName(), nama: P.J.nama, kunci: P.J.kunci, tgl: P.J.tgl, kolom: P.kol.map(function (x) { return headFile[x[1]]; }),
     lebih: headFile.filter(function (h, j) { return h && adaF.indexOf(j) < 0; }), kurang: P.head.filter(function (h, i) { return h && !P.kol.some(function (x) { return x[0] === i; }); }),
     n: Object.keys(B.peta).length, dobel: B.dobel, tglMaks: B.tglMaks, sidik: B.sidik };
@@ -2314,7 +2363,8 @@ function imporNilai_(t) {   // angka ditulis sebagai angka (seperti hasil tempel
   return /^-?\d+(\.\d+)?$/.test(s) && !/^0\d/.test(s) && s.length < 15 ? Number(s) : s;
 }
 function impor_(jenis, headFile, rows, akhir, user, ringkas) {
-  var P = imporPeta_(jenis, headFile), B = imporBaca_(P), baru = [], ubah = 0;
+  var P0 = imporPeta_(jenis, headFile); if (P0.J.tambah) return imporTambah_(P0, headFile, rows, akhir, user, ringkas);
+  var P = P0, B = imporBaca_(P), baru = [], ubah = 0;
   rows.forEach(function (r) {
     var k = P.kF.map(function (c) { return nSel_(r[c]); }).join('|'); if (!k.replace(/\|/g, '')) return;
     var i = B.peta[k];
