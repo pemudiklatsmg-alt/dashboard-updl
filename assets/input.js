@@ -9,6 +9,8 @@
   /* ---------- definisi formulir (kolom = judul kolom di tab spreadsheet) ---------- */
   // field: [nama kolom, jenis, wajib, petunjuk, min, max]
   var F = {
+    tarikan: { grp: 'Tarikan HXMS', nama: 'Unggah file tarikan', tab: 'Data - …', cara: 'Baris baru dan baris yang berubah dimasukkan otomatis; data yang sudah sama dilewati, jadi tidak ada yang dobel.', khusus: 'tarikan',
+      tips: ['Unduh file dari HXMS seperti biasa, lalu seret ke kotak unggah. Boleh beberapa file sekaligus.', 'Dikenali otomatis: Evaluasi Level 1 per Jadwal, Instruktur EL1, KSA EL2, Evaluasi Level 2 Resume, dan Sertifikat.', 'Tidak perlu memfilter tanggal: tarik saja seluruh periode. Baris yang tanggalnya "nyelip" di tengah data lama tetap masuk sekali.', 'Baris lama yang isinya berubah (mis. jumlah pengisi atau status sertifikat) ikut diperbarui.', 'Setelah file EL2 Resume dimasukkan, komentar hambatan/dukungan otomatis ditambahkan ke Perbaikan Berkelanjutan.'] },
     pegawai: { grp: 'Rutin bulanan', nama: 'Jumlah Pegawai', tab: 'Jumlah Pegawai', cara: 'Mengisi baris Tahun + Bulan yang dipilih. Kalau sudah ada isinya, angka lama diganti.',
       fields: [['Tahun', 'tahun', 1], ['Bulan', 'bulan', 1], ['Jumlah Pegawai', 'int', 1, 'Angka saja tanpa titik. Contoh: 49376', 1], ['Keterangan', 'teks', 0, 'Opsional. Contoh: sumber data SDM']],
       tips: ['Diisi sekali setiap awal bulan untuk bulan yang baru berjalan.', 'Angka ini pembagi HOP. Kalau kosong, HOP bulan itu tidak bisa dihitung.'] },
@@ -138,6 +140,11 @@
   /* ---------- langkah 1: formulir ---------- */
   function form() {
     var d = F[cur], h = head(1), p = per(); perForm = p.label;
+    if (d.khusus === 'tarikan') {   // modul terpisah: assets/tarikan.js
+      var judul = '<div><h3>' + esc(d.nama) + '</h3><div class="dest" style="margin-top:6px">Disimpan ke tab <b>Data - …</b> sesuai jenis file. ' + esc(d.cara) + '</div></div>';
+      if (window.DashTarikan) DashTarikan.form($('inForm'), judul); else $('inForm').innerHTML = judul + '<p class="errmsg">Modul unggah belum termuat. Muat ulang halaman.</p>';
+      return;
+    }
     if (d.khusus === 'konman') h += formKonman(p);
     else if (d.khusus === 'kepatuhan') h += formKep(p);
     else if (d.khusus === 'koreksi') h += formKoreksi();

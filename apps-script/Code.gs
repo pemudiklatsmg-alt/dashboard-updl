@@ -28,7 +28,7 @@
  * ==========================================================================
  */
 
-var VERSI = 16;   // 16: catat unduh/cetak PDF dashboard (akun Lihat boleh cetak); 15: data instruktur + NIP, unit, durasi mengajar, komentar (laporan kinerja instruktur); 14: Rekap L3 per peserta (Unit, Judul Pembelajaran, Angkatan, Nama Peserta, Skor Evaluasi, Tanggal Evaluasi); 13: penanda notulen diubah setelah Final; 12: notulensi rapat (tab Notulen & Notulen Isi)
+var VERSI = 17;   // 17: unggah file tarikan HXMS (impor tanpa dobel, baris baru/berubah saja); 16: catat unduh/cetak PDF dashboard (akun Lihat boleh cetak); 15: data instruktur + NIP, unit, durasi mengajar, komentar (laporan kinerja instruktur); 14: Rekap L3 per peserta (Unit, Judul Pembelajaran, Angkatan, Nama Peserta, Skor Evaluasi, Tanggal Evaluasi); 13: penanda notulen diubah setelah Final; 12: notulensi rapat (tab Notulen & Notulen Isi)
 var BULAN_ = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
 
 var TAB = {
@@ -598,6 +598,12 @@ function doPost(e) {
     if (req.aksi === 'riwayat') {
       if (sesi.peran !== 'admin') throw new Error('Riwayat perubahan hanya untuk akun Admin.');
       return json_(bacaRiwayat_(req));
+    }
+    if (req.aksi === 'imporCek' || req.aksi === 'impor') {
+      if (sesi.peran !== 'admin') throw new Error('Unggah data tarikan hanya untuk akun Admin.');
+      if (req.aksi === 'imporCek') return json_(imporCek_(String(req.jenis || ''), req.head || []));
+      var lki = LockService.getScriptLock(); lki.waitLock(30000);
+      try { return json_(impor_(String(req.jenis || ''), req.head || [], req.rows || [], !!req.akhir, sesi.user, req.ringkas || '')); } finally { lki.releaseLock(); }
     }
     if (req.aksi === 'simpan') {
       if (sesi.peran !== 'admin') throw new Error('Akun Lihat tidak bisa mengisi data. Masuk dengan akun Admin.');
@@ -2249,4 +2255,87 @@ function hapusNotulen_(id, user) {
   sinkronAksi_(id, { aksi: [] }, user);
   catatUbah_(user, 'dashboard', TAB.NOTULEN, 'Hapus notulen', id);
   return { ok: true, daftar: daftarNotulen_(), tugasLain: bacaTugasLain_() };
+}
+
+
+/* ================= Unggah file tarikan HXMS =================
+   File tarikan (Excel/CSV) dibaca di browser. imporCek_ mengirim "sidik" (kunci → hash isi) tiap baris yang sudah ada,
+   browser menghitung baris baru / berubah, lalu impor_ menulis HANYA baris itu: baris lama dicocokkan lewat kunci
+   (bukan posisi), jadi data yang "nyelip" di tengah tanggal tetap masuk sekali dan tidak dobel. */
+var IMPOR_ = {
+  kepuasan: { tab: 'KEPUASAN', nama: 'Kepuasan EL1 per jadwal', kunci: ['Kode Judul', 'Angkatan', 'Tgl Mulai'], tgl: 'Tgl Mulai' },
+  instruktur: { tab: 'INSTRUKTUR', nama: 'Instruktur EL1', kunci: ['NIP', 'Kode Diklat', 'Angkatan', 'Tgl Mulai'], tgl: 'Tgl Mulai' },
+  ksa: { tab: 'KSA', nama: 'KSA EL2 (per peserta)', kunci: ['id_penjadwalan', 'NIP'], tgl: 'R.Tgl_Mulai' },
+  cc: { tab: 'CC', nama: 'Confidence & Commitment EL2', kunci: ['Jadwal ID'], tgl: 'Tgl Mulai' },
+  sert: { tab: 'SERT', nama: 'Sertifikat', kunci: ['Jadwal ID', 'NIP'], tgl: 'Tgl.Mulai' }
+};
+function nKol_(x) { return String(x || '').toLowerCase().replace(/0f/g, 'of').replace(/[^a-z0-9]/g, ''); }
+function nSel_(v) {   // bentuk baku satu sel: sama untuk nilai di sheet maupun di file
+  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  var t = String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim();
+  if (/^-?\d+([.,]\d+)?$/.test(t) && !/^0\d/.test(t)) return String(Math.round(Number(t.replace(',', '.')) * 1e6) / 1e6);
+  var m = t.match(/^(\d{4}-\d{2}-\d{2})([ T]00:00(:00)?(\.0+)?)?$/); if (m) return m[1];
+  return t;
+}
+function hashTeks_(t) {   // FNV-1a 32 bit + djb2 → 16 heksa (sama persis dengan assets/tarikan.js)
+  var a = 0x811c9dc5, b = 5381;
+  for (var i = 0; i < t.length; i++) { var c = t.charCodeAt(i); a ^= c; a = Math.imul(a, 0x01000193) >>> 0; b = ((Math.imul(b, 33) >>> 0) ^ c) >>> 0; }
+  return ('0000000' + a.toString(16)).slice(-8) + ('0000000' + b.toString(16)).slice(-8);
+}
+function imporPeta_(jenis, headFile) {
+  var J = IMPOR_[jenis]; if (!J) throw new Error('Jenis data tarikan tidak dikenal.');
+  var sh = tab_(TAB[J.tab]), head = judulKolom_(sh), nf = headFile.map(nKol_);
+  var kol = [];   // [indeks tab, indeks file] untuk kolom yang ada di keduanya
+  head.forEach(function (h, i) { var j = nf.indexOf(nKol_(h)); if (h && j >= 0) kol.push([i, j]); });
+  var kT = J.kunci.map(function (k) { return head.map(nKol_).indexOf(nKol_(k)); }), kF = J.kunci.map(function (k) { return nf.indexOf(nKol_(k)); });
+  if (kT.some(function (x) { return x < 0; })) throw new Error('Kolom kunci (' + J.kunci.join(', ') + ') tidak ada di tab ' + sh.getName() + '.');
+  if (kF.some(function (x) { return x < 0; })) throw new Error('File ini tidak memuat kolom ' + J.kunci.join(', ') + '.');
+  return { J: J, sh: sh, head: head, kol: kol, kT: kT, kF: kF, tglT: head.map(nKol_).indexOf(nKol_(J.tgl)) };
+}
+function imporBaca_(P) {
+  var n = P.sh.getLastRow() - 1, v = n > 0 ? P.sh.getRange(2, 1, n, P.head.length).getValues() : [];
+  var peta = {}, sidik = {}, tglMaks = '', dobel = 0;
+  v.forEach(function (r, i) {
+    var k = P.kT.map(function (c) { return nSel_(r[c]); }).join('|'); if (!k.replace(/\|/g, '')) return;
+    if (peta[k] !== undefined) { dobel++; return; }
+    peta[k] = i; sidik[k] = hashTeks_(P.kol.map(function (x) { return nSel_(r[x[0]]); }).join('\u241f'));
+    var t = P.tglT >= 0 ? nSel_(r[P.tglT]) : ''; if (/^\d{4}-\d{2}-\d{2}$/.test(t) && t > tglMaks) tglMaks = t;
+  });
+  return { v: v, peta: peta, sidik: sidik, tglMaks: tglMaks, dobel: dobel };
+}
+function imporCek_(jenis, headFile) {
+  var P = imporPeta_(jenis, headFile), B = imporBaca_(P), adaF = P.kol.map(function (x) { return x[1]; });
+  return { ok: true, tab: P.sh.getName(), nama: P.J.nama, kunci: P.J.kunci, tgl: P.J.tgl, kolom: P.kol.map(function (x) { return headFile[x[1]]; }),
+    lebih: headFile.filter(function (h, j) { return h && adaF.indexOf(j) < 0; }), kurang: P.head.filter(function (h, i) { return h && !P.kol.some(function (x) { return x[0] === i; }); }),
+    n: Object.keys(B.peta).length, dobel: B.dobel, tglMaks: B.tglMaks, sidik: B.sidik };
+}
+function imporNilai_(t) {   // angka ditulis sebagai angka (seperti hasil tempel), teks & tanggal apa adanya
+  var s = String(t === null || t === undefined ? '' : t).trim();
+  return /^-?\d+(\.\d+)?$/.test(s) && !/^0\d/.test(s) && s.length < 15 ? Number(s) : s;
+}
+function impor_(jenis, headFile, rows, akhir, user, ringkas) {
+  var P = imporPeta_(jenis, headFile), B = imporBaca_(P), baru = [], ubah = 0;
+  rows.forEach(function (r) {
+    var k = P.kF.map(function (c) { return nSel_(r[c]); }).join('|'); if (!k.replace(/\|/g, '')) return;
+    var i = B.peta[k];
+    if (i === undefined) { var x = P.head.map(function () { return ''; }); P.kol.forEach(function (c) { x[c[0]] = imporNilai_(r[c[1]]); }); B.peta[k] = -1 - baru.length; baru.push(x); }
+    else if (i >= 0) { P.kol.forEach(function (c) { B.v[i][c[0]] = imporNilai_(r[c[1]]); }); ubah++; }
+    else { var y = baru[-1 - i]; P.kol.forEach(function (c) { y[c[0]] = imporNilai_(r[c[1]]); }); }
+  });
+  // tulis per kelompok kolom yang berurutan: kolom di luar file (mis. rumus) tidak disentuh
+  var idx = P.kol.map(function (c) { return c[0]; }).sort(function (a, b) { return a - b; }), lari = [];
+  idx.forEach(function (c) { var l = lari[lari.length - 1]; if (l && c === l[1] + 1) l[1] = c; else lari.push([c, c]); });
+  var tulis = function (baris0, data) { lari.forEach(function (l) { P.sh.getRange(baris0, l[0] + 1, data.length, l[1] - l[0] + 1).setValues(data.map(function (r) { return r.slice(l[0], l[1] + 1); })); }); };
+  if (ubah && B.v.length) tulis(2, B.v);
+  if (baru.length) tulis(B.v.length + 2, baru);
+  SpreadsheetApp.flush();
+  if (akhir) {
+    tandaiUbah_(P.sh.getName());
+    catatUbah_(user, 'dashboard', P.sh.getName(), 'Unggah tarikan HXMS', String(ringkas || '').slice(0, 300));
+    var tambahan = '';
+    if (jenis === 'cc') { try { var e2 = tambahKomentarEl2_(); if (e2 && e2.n) tambahan = ' ' + e2.pesan; } catch (x) { /* abaikan */ } }
+    PropertiesService.getScriptProperties().setProperties({ CACHE_EPOCH: String(Date.now()) });
+    return { ok: true, baru: baru.length, ubah: ubah, tab: P.sh.getName(), tambahan: tambahan };
+  }
+  return { ok: true, baru: baru.length, ubah: ubah, tab: P.sh.getName() };
 }
