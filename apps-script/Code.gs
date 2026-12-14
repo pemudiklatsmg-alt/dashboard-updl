@@ -1694,15 +1694,15 @@ var KLAS_AKSI_ = /\b(kurang|perlu|sebaiknya|seharusnya|harusnya|mohon|tolong|har
 var KLAS_PIC_ = [
   ['PKU KEU', /\b(pembayaran|bayar|honor|uang saku|uang harian|reimburse|reimburs|klaim|transfer dana|transport(asi)? (diganti|dibayar))/],
   ['PBJ', /\b(kontrak|vendor|penyedia|pengadaan|lelang|tender)\b/],
-  ['K3L KAM', /\b(k3|keselamatan|apd|safety|resiko|risiko|kebersihan|bersih|kotor|sampah|keamanan|satpam|security|aman|bahaya|rokok|asap|kebakaran|apar|banjir|lingkungan kerja)\b/],
+  ['K3L KAM', /\b(k3|keselamatan|apd|safety|kebersihan|bersih|kotor|sampah|keamanan|satpam|security|aman|bahaya|rokok|asap|kebakaran|apar|banjir|lingkungan kerja)\b/],
   ['JAR MUTU', /((pengisian|isi|mengisi) (evaluasi|kuesioner|kuisioner|survei|survey)|kuesioner|kuisioner|\bsurvei|\bsurvey|form(ulir)? (evaluasi|penilaian)|link (evaluasi|survei|kuesioner))/],
-  ['JAR', /(sertifikat|(post|pre) ?-?test.{0,40}(tidak|error|eror|muncul|akses|nilai|update)|nilai.{0,30}(post|pre) ?-?test)/],
+  ['JAR', /(sertifikat|resiko|risiko|(post|pre) ?-?test.{0,40}(tidak|error|eror|muncul|akses|nilai|update)|nilai.{0,30}(post|pre) ?-?test)/],
   ['JAR LAB', /\b(praktik|praktek|praktikum|lab|laboratorium|workshop|simulator|simulasi alat|alat peraga|alat praktik|alat praktek|peralatan praktik|peralatan praktek|alat uji|alat (pengujian|ukur)|pengujian|trafo|rele|relay|kubikel|gardu|tower|pdkb|scada|bengkel|mock ?up|trainer kit|panel)\b/],
   ['REN Pusdiklat', /\b(off-?line|on-?line|on line|off line|daring|luring|tatap muka|hybrid|blended|zoom only|kuota peserta|alokasi|anggaran|penugasan|metode pelaksanaan)\b/],
   ['ACD Pusdiklat', /\b(materi|modul|kurikulum|kursil|silabus|bahan ajar|studi kasus|kasus|soal|kuis|quiz|durasi|jp|jam pelajaran|waktu (pembelajaran|pelatihan)? ?(terlalu )?(singkat|kurang|pendek|sedikit)|hari (ditambah|kurang)|e-?book|referensi|template|contoh soal|ppt|slide|tools?)\b/],
   ['JAR', /\b(instruktur|pengajar|narasumber|widyaiswara|coach|fasilitator)\b/],
   ['PKU YAN', /\b(fasilitas|sarana|prasarana|sarpras|mess|wisma|kamar|asrama|penginapan|hotel|konsumsi|makan|makanan|snack|kopi|minum|coffee|catering|katering|ac|toilet|wc|kamar mandi|kursi|meja|ruang(an)?|proyektor|projector|lcd|layar|sound|speaker|mic|mikrofon|pencahayaan|lampu|parkir|wifi|wi-fi|wify|wifinya|internet|jaringan|sinyal|musholla|mushola|masjid|laundry|air)\b/],
-  ['JAR', /\b(instruktur|pengajar|narasumber|widyaiswara|admin|panitia|pic|penyelenggara|jadwal|undangan|koordinasi|informasi|komunikasi|lms|zoom|teams|meet|platform|aplikasi|hxms|grup|group|absen|absensi)\b/]
+  ['JAR', /\b(instruktur|pengajar|narasumber|widyaiswara|admin|panitia|pic|penyelenggara|jadwal|undangan|koordinasi|informasi|komunikasi|lms|zoom|teams|meet|platform|aplikasi|hxms|grup|group|absen|absensi|pagi|siang|sore|malam|lebih awal|jam (mulai|masuk|pulang|istirahat)|waktu (mulai|istirahat)|molor|ngaret)\b/]
 ];
 var KLAS_DEF_ = { Ins: 'JAR', Mat: 'ACD Pusdiklat', Sarpras: 'PKU YAN', Dig: 'JAR' };
 function klasNorm_(s) { return String(s === null || s === undefined ? '' : s).trim().toLowerCase().replace(/\s+/g, ' '); }
