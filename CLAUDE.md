@@ -62,7 +62,6 @@ wajib membacanya dulu, dan memperbaruinya setiap ada keputusan atau permintaan b
 - 26 Nov 2026: Konman: capaian per indikator = kolom PENCAPAIAN (AD–AL), dibatasi maks. 110%. Kolom PENYESUAIAN dihapus pemilik dari sheet dan tidak dipakai lagi. Total skor = akumulasi kolom SKOR (AM–AU, dibulatkan 2 desimal) dikurangi pengurang kepatuhan.
 - 25 Nov 2026: Menu Notulensi (sidebar, di atas Data live; menu ☰ di HP): Buat Notulen Baru (Admin) & Riwayat Notulen (Admin & Lihat). Format FR.SMT.019 persis (templat `assets/notulen/FR.SMT.019.docx`, diisi JSZip untuk Word; PDF lewat dialog cetak). Bisa sisip tabel, gambar, kartu dashboard (html2canvas), teks standar, templat per jenis rapat. Action item otomatis jadi tugas di tab "Tugas Lain" (jenis Tindak Lanjut Rapat; dihapus dari notulen → Dibatalkan). PIC dipilih dari Data - Pegawai atau "Lainnya" (tulis sendiri). Data di tab "Notulen" & "Notulen Isi". Apps Script VERSI 12.
 - 25 Nov 2026: Menu baru "Perbaikan Berkelanjutan" (kartu Perbaikan dipindah dari Evaluasi + kartu Audit Internal). Data dari tab "Audit Internal" (satu baris per temuan NC/OFI) dan "Audit Internal - Skor" (skor per elemen). Temuan audit juga disalin ke tab Perbaikan Berkelanjutan dengan Sumber = Audit Internal. Hasil audit ISO lain ditambahkan ke tab yang sama. Apps Script VERSI 11 (deployment versi 29).
-_Butir bertanda ada di cabang `contoh-sorot`, menunggu "pasang"._
 - 25 Nov 2026: Laporan bulanan punya tombol "← Kembali ke dashboard"; tombol back browser menutup laporan.
 - 25 Nov 2026: Menu "Cetak ringkasan" dan "Export Excel" digabung jadi satu menu "Unduh / Cetak" (PDF atau Excel).
 - 25 Nov 2026: Sorotan "Perlu perhatian" pada kartu hanya untuk akun Admin, tanpa angka, hanya masalah mendesak:
@@ -90,6 +89,7 @@ _Butir bertanda ada di cabang `contoh-sorot`, menunggu "pasang"._
 
 ## Tertunda / ide
 - **JANGAN ikut dipasang** saat pemilik bilang "pasang" untuk perubahan lain. Cabang `contoh-ppt-dashboard` (disimpan, pemilik masih ragu, 2 Des 2026) baru dipasang bila pemilik menyebutnya secara khusus (mis. "pasang PPT dashboard"): unduh PowerPoint dashboard (Admin) dengan templat resmi PLN `assets/ppt/templat-pln.pptx` (assets/pptdash.js, slide PptxGenJS dipindah ke paket templat via JSZip; branding "UPDL SEMARANG" di bawah logo PLN). Belum diuji di PowerPoint asli.
+- Cabang `contoh-istilah` (26 Nov 2026, Kamus istilah: penjelasan istilah + menu Kamus istilah, assets/istilah.js) belum pernah dipasang; tanyakan pemilik.
 - Data Kelas/Peserta 2025 untuk Pembanding Tahun Lalu (sudah ditawarkan).
 - Riwayat perubahan: tab "Log Perubahan" dibuat 25 Nov 2026 dan diisi ulang dari riwayat versi Drive + penanda data. Pencatatan otomatis (onEdit / simpan dashboard) belum terbukti jalan; cek saat ada edit berikutnya.
 - Penyebaran survei ke pengguna.
