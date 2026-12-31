@@ -6,6 +6,7 @@
 (function () {
   // b = Baru, l = Lebih baik, p = Diperbaiki (masing-masing maksimal 2–3 poin)
   var RILIS = [
+    { v: '2.14', t: '31 Des 2026', b: [], l: ['Unduh / Cetak → Pilih bagian sendiri: Evaluasi bisa dipilih per level (Level 1 kepuasan peserta, Level 1 penilaian instruktur, Level 2, Level 3, Level 4, ROTI, Sertifikat); tiap level tercetak sebagai bagian sendiri'], p: ['Grafik tunggal di PDF (mis. Status Sertifikat) kini tercetak selebar halaman'] },
     { v: '2.13', t: '14 Des 2026', b: ['Input Data → Unggah file tarikan: seret file tarikan HXMS (EL1 per jadwal, Instruktur EL1, KSA EL2, EL2 resume, Sertifikat) dan dashboard memasukkan baris baru & memperbarui yang berubah tanpa dobel, termasuk data selipan (tanggalnya di tengah data lama)', 'File tarikan Komentar EL1 langsung masuk ke Perbaikan Berkelanjutan tanpa dobel; PIC & Status baris baru terisi otomatis'],
       l: ['Komentar hambatan/dukungan EL2 otomatis masuk ke Perbaikan Berkelanjutan setelah file EL2 resume diunggah'], p: [] },
     { v: '2.12', t: '4 Des 2026', b: ['Unduh / Cetak: pilihan "Pilih bagian sendiri" — centang bagian yang mau dicetak (mis. hanya Audit internal, Kalender Akademik, atau Inovasi); pilihan terakhir diingat', 'Status temuan audit "Tidak Ditindaklanjuti" untuk OFI yang diputuskan tidak dikerjakan'],
