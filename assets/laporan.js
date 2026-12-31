@@ -11,6 +11,17 @@
   function isoHariIni() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   var opsi = { narasi: true, tgl: isoHariIni(), ttd: [] };
   try { var simpan = JSON.parse(localStorage.getItem('updl_lap') || 'null'); if (simpan) { opsi.narasi = simpan.narasi !== false; opsi.ttd = simpan.ttd || []; } } catch (e) { /* abaikan */ }
+  // gambar tanda tangan TL (tab tersembunyi "Tanda Tangan", sama dengan Laporan bulanan); pilihan "tempel" berlaku di semua laporan
+  try { opsi.pakaiTtd = localStorage.getItem('updl_ttdimg') !== '0'; } catch (e) { opsi.pakaiTtd = true; }
+  var ttdImg = null, ttdMuat = false;
+  function muatTtd() {
+    if (ttdImg || ttdMuat || !A().admin || !A().admin()) return; ttdMuat = true;
+    var s = D.sesi(); if (!s) { ttdMuat = false; return; }
+    D.api({ aksi: 'ttdGambar', token: s.token }).then(function (r) {
+      ttdImg = (r && r.ttd) || {};
+      if (ttdImg.tl) Array.prototype.forEach.call(document.querySelectorAll('[data-lapttdimg]'), function (x) { x.hidden = false; });
+    }).catch(function () { ttdMuat = false; });
+  }
 
   function tglPanjang(iso) { var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? (+m[3]) + ' ' + BLN[+m[2] - 1] + ' ' + m[1] : ''; }
   function judulNama(t) { return A().judulNama ? A().judulNama(t) : t; }
@@ -21,19 +32,23 @@
   }
   /* pilihan di jendela Cetak / Export */
   function opsiHtml(pre) {
+    if (pre === 'cp') muatTtd();
     return '<fieldset class="lap-op"><legend>Pelengkap laporan</legend>' +
       '<label class="lap-cek"><input type="checkbox" data-lap="narasi"' + (opsi.narasi ? ' checked' : '') + '><span><b>Narasi analisis singkat</b><small>Ringkasan capaian, hal yang perlu perhatian, dan tindak lanjut, disusun otomatis dari data.</small></span></label>' +
       '<label class="lap-tgl">Tanggal laporan<input type="date" data-lap="tgl" value="' + esc(opsi.tgl) + '"></label>' +
       '<div class="lap-ttd"><span>Kolom tanda tangan (opsional)</span>' + TTD.map(function (t) {
         var p = penandatangan(t.k);
         return '<label><input type="checkbox" data-lap="ttd" value="' + t.k + '"' + (opsi.ttd.indexOf(t.k) >= 0 ? ' checked' : '') + '><span><b>' + esc(t.label) + '</b><small>' + esc(p.nama || 'nama dari Data - Pegawai') + '</small></span></label>';
-      }).join('') + '</div></fieldset>';
+      }).join('') + (pre === 'cp' ? '<label class="lap-tempel" data-lapttdimg' + (ttdImg && ttdImg.tl ? '' : ' hidden') + '><input type="checkbox" data-lap="ttdimg"' + (opsi.pakaiTtd ? ' checked' : '') + '><span><b>Tempel tanda tangan TL EPMK</b><small>Gambar tanda tangan ' + esc(penandatangan('tl').nama || 'TL EPMK') + ' langsung tercetak di kolom TL EPMK.</small></span></label>' : '') +
+      '</div></fieldset>';
   }
   function baca(root) {
     if (!root) return opsi;
     var n = root.querySelector('[data-lap="narasi"]'), t = root.querySelector('[data-lap="tgl"]');
     if (n) opsi.narasi = n.checked;
     if (t && t.value) opsi.tgl = t.value;
+    var gi = root.querySelector('[data-lap="ttdimg"]');
+    if (gi) { opsi.pakaiTtd = gi.checked; try { localStorage.setItem('updl_ttdimg', gi.checked ? '1' : '0'); } catch (e) { /* abaikan */ } }
     var c = root.querySelectorAll('[data-lap="ttd"]');
     if (c.length) opsi.ttd = Array.prototype.filter.call(c, function (x) { return x.checked; }).map(function (x) { return x.value; });
     try { localStorage.setItem('updl_lap', JSON.stringify({ narasi: opsi.narasi, ttd: opsi.ttd })); } catch (e) { /* abaikan */ }
@@ -83,9 +98,13 @@
     if (L.length === 2) return [[L[0], L[1]]];
     return [[L[1], L[2]], ['tengah', L[0]]];
   }
+  function ruang(p) {
+    var g = p && p.k === 'tl' && opsi.pakaiTtd && ttdImg && ttdImg.tl;
+    return g ? '<i class="lap-ruang lap-img"><img src="' + esc(g) + '" alt="Tanda tangan"></i>' : '<i class="lap-ruang"></i>';
+  }
   function ttdHtml() {
     if (!opsi.ttd.length) return '';
-    var k = function (p) { return p ? '<div class="lap-k"><span>' + esc(p.peran) + ',</span><b>' + esc(p.jab) + '</b><i class="lap-ruang"></i><u>' + esc(p.nama || '(nama)') + '</u>' + (p.nip ? '<small>NIP ' + esc(p.nip) + '</small>' : '') + '</div>' : '<div></div>'; };
+    var k = function (p) { return p ? '<div class="lap-k"><span>' + esc(p.peran) + ',</span><b>' + esc(p.jab) + '</b>' + ruang(p) + '<u>' + esc(p.nama || '(nama)') + '</u>' + (p.nip ? '<small>NIP ' + esc(p.nip) + '</small>' : '') + '</div>' : '<div></div>'; };
     return '<div class="lap-ttdblok"><div class="lap-kol"><div></div><div class="lap-tempat">Semarang, ' + esc(tglPanjang(opsi.tgl)) + '</div></div>' + susunTtd().map(function (b) {
       return b[0] === 'tengah' ? '<div class="lap-kol tengah">' + k(b[1]) + '</div>' : '<div class="lap-kol">' + k(b[0]) + k(b[1]) + '</div>';
     }).join('') + '</div>';

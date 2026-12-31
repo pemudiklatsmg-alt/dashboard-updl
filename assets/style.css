@@ -3096,3 +3096,6 @@ html.glass .sidenav .sn-brand { background: #fff; }
 
 /* Unduh / Cetak: grafik tunggal selebar halaman; kartu evaluasi per level */
 #cetakWrap .gx-row.gx-satu { grid-template-columns: minmax(0, 1fr) !important; }
+/* tanda tangan TL tertempel di PDF dashboard */
+.lap-ruang.lap-img { display: flex; align-items: center; justify-content: center; } .lap-ruang.lap-img img { max-height: 64px; max-width: 70%; width: auto; }
+.lap-tempel { margin-top: 5px; }
