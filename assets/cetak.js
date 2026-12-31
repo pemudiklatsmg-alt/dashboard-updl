@@ -19,14 +19,14 @@
     ['Maturity Level', [['maturity', 'Maturity Level proses bisnis']]],
     ['Rekap Pembelajaran', [['ringkasan', 'Angka utama pembelajaran'], ['pemb-grafik', 'Grafik pembelajaran'], ['rendik-kat', 'Realisasi per kategori'], ['rendik-biaya', 'Realisasi biaya'], ['rendik-mutu', 'Kualitas delivery']]],
     ['Kalender Akademik', [['rendik-kal', 'Kalender akademik (jadwal pembelajaran)']]],
-    ['Evaluasi Pembelajaran', [['ev-l1', 'Level 1 · Kepuasan peserta & instruktur'], ['ev-l2', 'Level 2 · KSA, Confidence & Commitment'], ['ev-l3', 'Level 3 · Dampak pada perilaku'], ['ev-l4', 'Level 4 · Dampak pada kinerja'], ['ev-roti', 'ROTI'], ['ev-sert', 'Sertifikat']]],
+    ['Evaluasi Pembelajaran', [['ev-l1k', 'Level 1 · Kepuasan peserta'], ['ev-l1i', 'Level 1 · Penilaian instruktur'], ['ev-l2', 'Level 2 · KSA, Confidence & Commitment'], ['ev-l3', 'Level 3 · Dampak pada perilaku'], ['ev-l4', 'Level 4 · Dampak pada kinerja'], ['ev-roti', 'ROTI'], ['ev-sert', 'Sertifikat']]],
     ['Perbaikan Berkelanjutan', [['perbaikan', 'Status tindak lanjut & per PIC'], ['masukan', 'Ringkasan masukan peserta'], ['audit', 'Audit internal']]],
     ['Pengembangan Pegawai', [['idp', 'Pengembangan pegawai (IDP)']]],
     ['Inovasi', [['inovasi', 'Pengembangan inovasi']]],
     ['Risiko & Mutu', [['isu', 'Isu & pihak berkepentingan'], ['risiko', 'Peta risiko'], ['kri', 'Key Risk Indicator'], ['fraud', 'Risiko fraud (FRA)']]]
   ];
   var KUNCI_PILIH = 'updl.cetakPilih';
-  var LAMA_EV = { evaluasi: ['ev-l2', 'ev-l3', 'ev-l4', 'ev-roti', 'ev-sert'], 'eval-grafik': ['ev-l1', 'ev-sert'] };   // pilihan tersimpan versi lama
+  var LAMA_EV = { evaluasi: ['ev-l2', 'ev-l3', 'ev-l4', 'ev-roti', 'ev-sert'], 'eval-grafik': ['ev-l1k', 'ev-l1i', 'ev-sert'], 'ev-l1': ['ev-l1k', 'ev-l1i'] };   // pilihan tersimpan versi lama
   function bacaPilih() {
     try {
       var v = JSON.parse(localStorage.getItem(KUNCI_PILIH) || 'null'); if (!v || !v.length) return null;
@@ -50,7 +50,7 @@
   var PANEL = { idp: 'idpBody', inovasi: 'inoBody' };   // bagian yang berbagi satu baris: ambil panelnya saja
   // Evaluasi per level: kartu angka (data-ev) + grafik level itu, disusun ulang menjadi satu bagian
   function secEv(x) {
-    var kartu = document.querySelectorAll('main #kpis [data-ev="' + x + '"], main #minis [data-ev="' + x + '"]'), gr = document.querySelectorAll('main #gxEval [data-ev="' + x + '"]');
+    var kartu = document.querySelectorAll('main #kpis [data-ev~="' + x + '"], main #minis [data-ev~="' + x + '"]'), gr = document.querySelectorAll('main #gxEval [data-ev~="' + x + '"]');
     if (!kartu.length && !gr.length) return null;
     var w = document.createElement('section'), h = '';
     if (kartu.length) h += '<section class="minis-sec"><div class="minis cp-ev">' + Array.prototype.map.call(kartu, function (e) { return e.outerHTML; }).join('') + '</div></section>';

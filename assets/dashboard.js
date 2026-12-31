@@ -193,12 +193,12 @@
       var v = o.v, st = skala5(v, o.t), f = v === null ? null : (o.t ? v / o.t : v / 5);
       return card({ title: o.title, hint: o.hint, delta: delta(v, o.p, 2, '', 1), val: v === null ? '–' : D.fmt(v, 2) + ' <small>/ 5</small>', cls: v === null ? 'idle' : st.c, click: o.click,
         ring: ring(f, st.c, pctTxt(f), o.title + ' ' + pctTxt(f) + (o.t ? ' dari target' : ' dari skala 5')),
-        foot: v === null ? 'Belum ada data s.d. ' + bl : o.foot + ' <span class="more">→</span>' }).replace('class="card', 'data-ev="l1" class="card mini2');
+        foot: v === null ? 'Belum ada data s.d. ' + bl : o.foot + ' <span class="more">→</span>' }).replace('class="card', 'data-ev="' + o.ev + '" class="card mini2');
     }
     h += '<div class="stack2">' +
-      mini({ title: 'Kepuasan Peserta', hint: 'EL1 · rata-rata semua butir', v: Kp ? Kp.nilai : null, p: KpP ? KpP.nilai : null, t: p.targetL1, click: Kp ? 'kepuasan' : null,
+      mini({ ev: 'l1k', title: 'Kepuasan Peserta', hint: 'EL1 · rata-rata semua butir', v: Kp ? Kp.nilai : null, p: KpP ? KpP.nilai : null, t: p.targetL1, click: Kp ? 'kepuasan' : null,
         foot: Kp ? D.fmt(Kp.responden, 0) + ' responden · ' + Kp.pelatihan + ' pelatihan' : '' }) +
-      mini({ title: 'Penilaian Instruktur', hint: 'EL1 · rata-rata semua butir', v: In ? In.nilai : null, p: InP ? InP.nilai : null, t: p.targetInstruktur, click: In ? 'instruktur' : null,
+      mini({ ev: 'l1i', title: 'Penilaian Instruktur', hint: 'EL1 · rata-rata semua butir', v: In ? In.nilai : null, p: InP ? InP.nilai : null, t: p.targetInstruktur, click: In ? 'instruktur' : null,
         foot: In ? In.instruktur.length + ' instruktur · ' + D.fmt(In.penilaian, 0) + ' penilaian' : '' }) + '</div>';
     $('kpis').innerHTML = h;
   }
