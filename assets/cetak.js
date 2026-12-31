@@ -19,14 +19,21 @@
     ['Maturity Level', [['maturity', 'Maturity Level proses bisnis']]],
     ['Rekap Pembelajaran', [['ringkasan', 'Angka utama pembelajaran'], ['pemb-grafik', 'Grafik pembelajaran'], ['rendik-kat', 'Realisasi per kategori'], ['rendik-biaya', 'Realisasi biaya'], ['rendik-mutu', 'Kualitas delivery']]],
     ['Kalender Akademik', [['rendik-kal', 'Kalender akademik (jadwal pembelajaran)']]],
-    ['Evaluasi Pembelajaran', [['evaluasi', 'Angka evaluasi L1–ROTI'], ['eval-grafik', 'Grafik evaluasi & butir kepuasan']]],
+    ['Evaluasi Pembelajaran', [['ev-l1', 'Level 1 · Kepuasan peserta & instruktur'], ['ev-l2', 'Level 2 · KSA, Confidence & Commitment'], ['ev-l3', 'Level 3 · Dampak pada perilaku'], ['ev-l4', 'Level 4 · Dampak pada kinerja'], ['ev-roti', 'ROTI'], ['ev-sert', 'Sertifikat']]],
     ['Perbaikan Berkelanjutan', [['perbaikan', 'Status tindak lanjut & per PIC'], ['masukan', 'Ringkasan masukan peserta'], ['audit', 'Audit internal']]],
     ['Pengembangan Pegawai', [['idp', 'Pengembangan pegawai (IDP)']]],
     ['Inovasi', [['inovasi', 'Pengembangan inovasi']]],
     ['Risiko & Mutu', [['isu', 'Isu & pihak berkepentingan'], ['risiko', 'Peta risiko'], ['kri', 'Key Risk Indicator'], ['fraud', 'Risiko fraud (FRA)']]]
   ];
   var KUNCI_PILIH = 'updl.cetakPilih';
-  function bacaPilih() { try { var v = JSON.parse(localStorage.getItem(KUNCI_PILIH) || 'null'); return v && v.length ? v : null; } catch (e) { return null; } }
+  var LAMA_EV = { evaluasi: ['ev-l2', 'ev-l3', 'ev-l4', 'ev-roti', 'ev-sert'], 'eval-grafik': ['ev-l1', 'ev-sert'] };   // pilihan tersimpan versi lama
+  function bacaPilih() {
+    try {
+      var v = JSON.parse(localStorage.getItem(KUNCI_PILIH) || 'null'); if (!v || !v.length) return null;
+      var o = []; v.forEach(function (k) { (LAMA_EV[k] || [k]).forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); }); });
+      return o;
+    } catch (e) { return null; }
+  }
   var TAB = { kinerja: ['bulanan', 'banding', 'indikator'], maturity: ['maturity'], pembelajaran: ['ringkasan', 'pemb-grafik', 'rendik-kat', 'rendik-kal', 'rendik-biaya', 'rendik-mutu'], evaluasi: ['evaluasi', 'eval-grafik'], perbaikan: ['perbaikan', 'masukan', 'audit'], sdm: ['pengembangan'], risiko: ['isu', 'risiko', 'kri', 'fraud'] };
 
   function salin(el) {
@@ -41,7 +48,16 @@
     return c;
   }
   var PANEL = { idp: 'idpBody', inovasi: 'inoBody' };   // bagian yang berbagi satu baris: ambil panelnya saja
-  function sec(k) { if (PANEL[k]) { var b = document.getElementById(PANEL[k]); return b && b.closest('.panel'); } return document.querySelector('main [data-bagian="' + k + '"]'); }
+  // Evaluasi per level: kartu angka (data-ev) + grafik level itu, disusun ulang menjadi satu bagian
+  function secEv(x) {
+    var kartu = document.querySelectorAll('main #kpis [data-ev="' + x + '"], main #minis [data-ev="' + x + '"]'), gr = document.querySelectorAll('main #gxEval [data-ev="' + x + '"]');
+    if (!kartu.length && !gr.length) return null;
+    var w = document.createElement('section'), h = '';
+    if (kartu.length) h += '<section class="minis-sec"><div class="minis cp-ev">' + Array.prototype.map.call(kartu, function (e) { return e.outerHTML; }).join('') + '</div></section>';
+    if (gr.length) { h += '<section class="gx">'; for (var i = 0; i < gr.length; i += 2) h += '<div class="gx-row' + (gr[i + 1] ? ' gx-sama' : ' gx-satu') + '">' + gr[i].outerHTML + (gr[i + 1] ? gr[i + 1].outerHTML : '') + '</div>'; h += '</section>'; }
+    w.innerHTML = h; return w;
+  }
+  function sec(k) { if (/^ev-/.test(k)) return secEv(k.slice(3)); if (PANEL[k]) { var b = document.getElementById(PANEL[k]); return b && b.closest('.panel'); } return document.querySelector('main [data-bagian="' + k + '"]'); }
   function kop(judul) {
     var S = A.S, m = S.data.meta || {};
     return '<div class="cp-kop"><span class="pln-logo cp-pln"><img src="assets/pln.png" alt="Logo PLN"></span>' +
@@ -133,7 +149,11 @@
     else if (jenis === 'pilih') {   // bagian yang dicentang, dikelompokkan per menu
       var dipilih = bacaPilih() || [];
       if (dipilih.indexOf('rgk') >= 0) bag.push(halRingkas());
-      PILIH.forEach(function (g) { var ks = g[1].map(function (x) { return x[0]; }).filter(function (k) { return dipilih.indexOf(k) >= 0; }); if (ks.length) { var p = halBagian({ k: ks, n: g[0] }); if (p) bag.push(p); } });
+      PILIH.forEach(function (g) {
+        var ks = g[1].filter(function (x) { return dipilih.indexOf(x[0]) >= 0; }); if (!ks.length) return;
+        if (/^ev-/.test(ks[0][0])) ks.forEach(function (x) { var p = halBagian({ k: [x[0]], n: x[1] }); if (p) bag.push(p); });   // evaluasi: tiap level jadi bagian sendiri
+        else { var p = halBagian({ k: ks.map(function (x) { return x[0]; }), n: g[0] }); if (p) bag.push(p); }
+      });
       if (!bag.length) bag.push(halRingkas());
     }
     else if (jenis === 'lengkap') { bag.push(halRingkas()); BAG.forEach(function (b) { if (b.k[0] !== 'bulanan') { var p = halBagian(b); if (p) bag.push(p); } }); }

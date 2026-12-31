@@ -154,6 +154,8 @@
       '<div class="se-isi"><div class="se-bar" role="img" aria-label="Komposisi status sertifikat">' + seL.map(function (x) { return '<i style="flex:' + x.v + ';background:var(--' + x.c + ')" title="' + esc(x.n + ': ' + D.fmt(x.v, 0)) + '"></i>'; }).join('') + '</div>' +
       '<div class="se-grid">' + seL.map(function (x) { return '<div class="se-t"><span><i style="background:var(--' + x.c + ')"></i>' + esc(x.n) + '</span><b class="num' + (x.c === 'warn' || x.c === 'bad' ? ' ' + x.c : '') + '">' + D.fmt(x.v, 0) + '</b><small>' + (x.v / seT * 100 < 1 ? '&lt;1' : D.fmt(x.v / seT * 100, 0)) + '%</small></div>'; }).join('') + '</div></div></div>'
       : '<div class="empty">Belum ada data sertifikat.</div>', keRinci('sert', 'Rincian sertifikat'));
+    var tg = function (h, x) { return h.replace('class="panel gx-p', 'data-ev="' + x + '" class="panel gx-p'); };   // penanda Unduh / Cetak per level
+    g1 = tg(g1, 'l1'); g2 = tg(g2, 'l1'); g3 = tg(g3, 'l1'); g3b = tg(g3b, 'l1'); g4 = tg(g4, 'sert');
     el.innerHTML = '<div class="gx-row">' + g1 + g2 + '</div><div class="gx-row gx-sama">' + g3 + g3b + '</div><div class="gx-row gx-satu">' + g4 + '</div>';
   }
   /* nama butir yang mudah dibaca; pertanyaan lengkap dari tab Master Evaluasi L1 (muncul saat kursor di atas nama) */

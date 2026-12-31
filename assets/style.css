@@ -3093,3 +3093,6 @@ html.glass .sidenav .sn-brand { background: #fff; }
 .tk-k details summary { cursor: pointer; font-size: 13px; color: var(--ink-2); } .tk-k ul { margin: 5px 0 0; padding-left: 18px; font-size: 13px; } .tk-k li small { color: var(--ink-3); }
 .tk-cat { margin: 0; font-size: 13px; } .tk-sl { font-style: normal; font-size: 11px; font-weight: 700; color: var(--warn); background: var(--warn-bg); padding: 1px 6px; border-radius: 8px; }
 .tk-hasil { text-align: left; font-size: 14px; display: grid; gap: 5px; }
+
+/* Unduh / Cetak: grafik tunggal selebar halaman; kartu evaluasi per level */
+#cetakWrap .gx-row.gx-satu { grid-template-columns: minmax(0, 1fr) !important; }
